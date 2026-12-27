@@ -1,0 +1,5 @@
+pywin/
+__pycache__/
+*.exe
+progress.json
+games.txt
