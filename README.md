@@ -2,7 +2,7 @@
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed idle sessions.
 
-**[Download the Windows x64 EXE](https://github.com/Legitti/Steam-Queue/releases/latest/download/SteamQueue-1.0.0.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
+**[Download the Windows x64 EXE](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.0.0.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
 
 ![Steam Queue with a sample library and three active timers](SteamQueue-preview.png)
 
