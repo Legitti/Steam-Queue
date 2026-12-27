@@ -2,9 +2,11 @@
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed idle sessions.
 
-**[Download the Windows x64 EXE](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.0.0.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
+**[Download the Windows x64 EXE](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.0.1.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
 
-![Steam Queue with a sample library and three active timers](SteamQueue-preview.png)
+![Steam Queue with a sample library and three active timers](SteamQueue-preview.png?v=1.0.1)
+
+**Upgrading from 1.0.0?** Exit the old copy from its tray menu before opening the new EXE. If startup was enabled, disable it in the old copy first and enable it again in the new copy. Your saved queue and settings carry over.
 
 ## Getting started
 
@@ -18,7 +20,9 @@ Steam Queue attempts to report games as running without launching the games them
 ## Controls and storage
 
 - Adjust the duration range, gap between batches, simultaneous games, and run limit in **Settings**. Equal minimum and maximum times give a fixed duration.
-- Close the window to keep the queue running in the Windows tray. Hover for progress, click to restore, or right-click to exit. Ctrl+Q also quits.
+- **Quit**, **Ctrl+Q**, and **Exit Steam Queue** in the tray menu close the app and stop its workers. Interrupted games remain queued.
+- **X** hides the window by default. Turn off **Close to system tray instead of quitting** in Settings to have X exit. Launching the same version again brings back the existing window.
+- The app reads the system DPI at launch and sizes the controls to fit the available screen. Restart after changing display scaling. The screenshot above uses sample data on a 200% test display.
 - Optional Windows startup opens the app at sign-in. It does not start the queue. Disable this option before moving or deleting the EXE.
 - Settings and queue history are stored in `%LOCALAPPDATA%\SteamQueue\progress.json`. Failed and interrupted games remain queued.
 
