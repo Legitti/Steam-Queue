@@ -1,10 +1,10 @@
-# Steam Queue
+# Steam Queue v1.0
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed idle sessions.
 
-**[Download the Windows x64 EXE](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.0.2.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
+**[Download v1.0 for Windows x64](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.0.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
 
-![Steam Queue with a sample library and three active timers](SteamQueue-preview.png?v=1.0.2)
+![Steam Queue with a sample library and three active timers](SteamQueue-preview.png?v=1.0)
 
 **Upgrading from an earlier version?** Exit the old copy from its tray menu before opening the new EXE. If startup was enabled, disable it in the old copy first and enable it again in the new copy. Your saved queue and settings carry over.
 
