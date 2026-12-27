@@ -2,18 +2,21 @@
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed idle sessions.
 
-**[Download the Windows x64 EXE](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.0.1.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
+**[Download the Windows x64 EXE](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.0.2.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
 
-![Steam Queue with a sample library and three active timers](SteamQueue-preview.png?v=1.0.1)
+![Steam Queue with a sample library and three active timers](SteamQueue-preview.png?v=1.0.2)
 
-**Upgrading from 1.0.0?** Exit the old copy from its tray menu before opening the new EXE. If startup was enabled, disable it in the old copy first and enable it again in the new copy. Your saved queue and settings carry over.
+**Upgrading from an earlier version?** Exit the old copy from its tray menu before opening the new EXE. If startup was enabled, disable it in the old copy first and enable it again in the new copy. Your saved queue and settings carry over.
 
 ## Getting started
 
 1. Save the unsigned EXE in a permanent folder. It includes Python and unpacks a temporary runtime when launched. Alternatively, run `python SteamQueue.py` with 64-bit Python 3.9 or later and Tkinter.
 2. Open Steam and sign in. In **Settings**, review the detected Steamworks DLL or select one from a trusted local installation. The app loads native code from this file.
 3. **Import TXT** accepts one AppID per line, optionally followed by `# Game name`. To fetch your library instead, set your 17-digit Steam ID in **Settings**, click **Fetch games**, and enter your [Steam Web API key](https://steamcommunity.com/dev/apikey). The app sends the key to Steam without saving it.
-4. Choose **Unplayed** and **Queue visible**, or select individual games. **Start queue** follows your concurrency setting. **Start selected** runs only highlighted games in batches of up to 32. Both respect the run limit and optional shuffle.
+4. Choose **Unplayed** and **Queue visible**, then press **Start** to run the queue with your configured concurrency. To run just the highlighted games, select rows with Ctrl or Shift, check **Selected only (32 max)**, and press **Start**. Both modes respect the run limit and optional shuffle.
+5. The same button switches to **Stop** while running. Stopping leaves interrupted games in the queue.
+
+The gold bar and percentage show progress through the current game or batch. The **Run** counter shows processed games and the overall percentage including partial timers. A failed attempt counts as processed but remains queued for retry.
 
 Steam Queue attempts to report games as running without launching the games themselves. Automated idling may violate Steam rules. **Completed** means a local timer finished. Refresh your library to check credited minutes. Steam may not credit every session.
 

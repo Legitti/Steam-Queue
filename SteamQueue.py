@@ -284,7 +284,7 @@ def label(parent, text, size=10, color=WHITE, bold=False, side="left"):
 # Font Awesome Free 6.7.2 by Fonticons, Inc. — https://fontawesome.com/
 # CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — recolored and rasterized.
 ICON_NAMES = {'Import TXT': 'file-import', 'Fetch games': 'cloud-arrow-down', 'Settings': 'gear', 'Queue': 'list-ul', 'Unplayed': 'clock', 'All games': 'gamepad', 'Completed': 'circle-check', 'Failed': 'triangle-exclamation', 'Queue selected': 'plus', 'Queue visible': 'layer-group', 'Remove selected': 'minus', 'Clear queue': 'trash-can', 'Export queue': 'file-export', 'Start queue': 'play', 'Stop': 'stop', 'Auto-detect': 'magnifying-glass', 'Browse': 'folder-open', 'Save settings': 'floppy-disk', 'Fetch library': 'cloud-arrow-down', 'Search': 'magnifying-glass'}
-ICON_NAMES["Start selected (32 max)"] = "layer-group"
+ICON_NAMES["Start"] = "play"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
@@ -416,7 +416,9 @@ class RoundButton(tk.Canvas):
 
     def draw(self):
         pad=px(10 if self.is_tab else 13)
-        width=self.typeface.measure(self.caption)+px(23)+2*pad
+        content=self.typeface.measure(self.caption)+px(23)+2*pad
+        width=max(content,getattr(self,"minimum_width",0))
+        pad+=(width-content)//2
         super().configure(width=width,cursor="arrow" if self.disabled else "hand2",takefocus=int(not self.disabled))
         fg=WHITE
         if self.disabled:
@@ -448,6 +450,7 @@ class RunProgress(tk.Canvas):
         super().__init__(parent,bg=BLACK,bd=0,highlightthickness=0,height=px(14))
         self.readout=readout
         self.timer=None
+        self.scope="Game"
         self.value=self.target=0.0
         self.bind("<Configure>",lambda e:self.paint())
         self.bind("<Map>",lambda e:self.paint())
@@ -461,7 +464,12 @@ class RunProgress(tk.Canvas):
     def update_target(self,value,reset=False):
         self.target=max(0,min(100,value))
         if reset:
+            if self.timer is not None:
+                self.after_cancel(self.timer)
+                self.timer=None
             self.value=self.target
+            self.paint()
+            return
         if self.timer is None:
             self.last=time.monotonic()
             self.step()
@@ -490,6 +498,7 @@ class RunProgress(tk.Canvas):
             if self.value<100:
                 self.create_oval(end-px(3),px(4),end+px(3),px(10),fill="#FFF0C3",outline="")
         text="100%" if self.value>=100 else f"{int(self.value*10)/10:.1f}%"
+        text=f"{self.scope}  {text}"
         if self.readout.cget("text")!=text:
             self.readout.config(text=text)
 
@@ -733,6 +742,7 @@ class App:
         button(row,"Export queue",self.export,side="right")
         statusrow=bar(bottom,pady=(6,4))
         percent=label(statusrow,"0.0%",11,GOLD,True,"right")
+        self.overall=label(statusrow,"",10,MUTED,True,"right")
         self.status = label(statusrow,"Ready  •  Import games.txt or fetch your Steam library.",12,WHITE,True)
         style = ttk.Style(root)
         style.theme_use("clam")
@@ -748,9 +758,13 @@ class App:
         self.progress = RunProgress(bottom,percent)
         self.progress.pack(fill="x",pady=4)
         row = bar(bottom,pady=(10,0))
-        self.startbtn = button(row,"Start queue",self.start,True)
-        self.controls.append(button(row,"Start selected (32 max)",self.start_selected))
-        self.stopbtn = button(row,"Stop",self.stop)
+        self.startbtn = button(row,"Start",self.toggle_run,True)
+        self.startbtn.minimum_width=px(130)
+        self.selected_only=tk.BooleanVar(root,value=False)
+        self.mode=tk.Checkbutton(row,text="Selected only (32 max)",variable=self.selected_only,
+            command=self.sync_run_button,bg=BLACK,fg=WHITE,activebackground=BLACK,
+            activeforeground=GOLD,selectcolor=PANEL,font=(FONT,10),highlightthickness=0)
+        self.mode.pack(side="left",padx=px(10))
         self.count = label(row,"",11,GOLD,True,"right")
         add_footer(bottom)
         table = tk.Frame(outer,bg=BLACK)
@@ -845,8 +859,7 @@ class App:
         busy = self.running or self.loading
         for w in self.controls:
             w.config(state="disabled" if busy else "normal")
-        self.startbtn.config(state="disabled" if busy or not pending else "normal")
-        self.stopbtn.config(state="normal" if self.running and not self.stopping else "disabled")
+        self.sync_run_button()
         self.count.config(text=f"{len(pending):,} remaining    /    {len(done):,} completed")
 
     def edit(self,action):
@@ -1078,6 +1091,41 @@ class App:
         else:
             self.status.config(text="Library refreshed. Open Unplayed and click Queue visible to add zero-minute games.")
 
+    def sync_run_button(self):
+        action="Stop" if self.running else "Start"
+        enabled=self.running or self.selected_only.get() or bool(self.data["pending"])
+        blocked=self.loading or self.stopping or self.exiting or not enabled
+        self.mode.config(state="disabled" if self.running or self.loading else "normal")
+        self.startbtn.light_symbol=self.r.symbols[ICON_NAMES[action],False]
+        self.startbtn.config(text="Stopping…" if self.stopping else action,
+                             image=self.r.symbols[ICON_NAMES[action],True],
+                             state="disabled" if blocked else "normal")
+
+    def toggle_run(self):
+        if self.running:
+            self.stop()
+        elif self.selected_only.get():
+            self.start_selected()
+        else:
+            self.start()
+
+    def display_progress(self,fraction):
+        if self.stopping:
+            return
+        current=self.processed-self.before_batch+fraction
+        pct=100*current/self.batch_size
+        if self.jobs:
+            pct=min(99.9,pct)
+        self.progress.update_target(pct,reset=pct>=100)
+        overall=100*(self.processed+fraction)/self.total
+        if self.processed==self.total:
+            amount="100%"
+        elif self.total>100:
+            amount=f"{min(overall,99.999):.3f}%"
+        else:
+            amount=f"{min(overall,99.9):.1f}%"
+        self.overall.config(text=f"Run  {self.processed:,}/{self.total:,}  ·  {amount}      ")
+
     def start_selected(self):
         ids = list(self.tree.selection())
         if not ids:
@@ -1120,7 +1168,6 @@ class App:
         self.stopping = False
         self.failures = 0
         self.total = len(self.todo)
-        self.progress.update_target(0,reset=True)
         self.processed = 0
         self.halt = ""
         self.show("Queue")
@@ -1130,6 +1177,11 @@ class App:
         if self.exiting: return
         self.next = None
         batch,self.todo = self.todo[:self.width],self.todo[self.width:]
+        self.before_batch=self.processed
+        self.batch_size=len(batch)
+        self.progress.scope="Game" if self.width==1 else "Batch"
+        self.progress.update_target(0,reset=True)
+        self.display_progress(0)
         self.status.config(text=f"Starting {len(batch)} game(s)…")
         self.r.update_idletasks()
         for a in batch:
@@ -1201,7 +1253,7 @@ class App:
             changed = True
             if not self.stopping or (code==0 and a in d["done"]):
                 self.processed += 1
-        self.progress.update_target(100*(self.processed+fraction)/self.total)
+        self.display_progress(fraction)
         if changed:
             if not self.save():
                 self.halt = "Stopped because progress could not be saved."
@@ -1213,7 +1265,7 @@ class App:
             if not self.stopping:
                 left = "Connecting…" if self.began is None else f"{max(0,self.seconds-int(now-self.began))}s left"
                 self.status.config(text=f"{len(self.jobs)} active   •   {left}   •   {d['games'][self.active][0][:55]}")
-            self.r.after(250,self.poll)
+            self.r.after(125,self.poll)
             return
         self.active = None
         if self.stopping:
@@ -1234,11 +1286,12 @@ class App:
         if not self.jobs:
             if self.next is not None:
                 self.r.after_cancel(self.next)
+                self.next=None
             return self.finish("Stopped between batches.")
         self.stopping = True
         self.stop_at = time.monotonic()
         self.status.config(text="Stopping…")
-        self.stopbtn.config(state="disabled")
+        self.sync_run_button()
         for j in self.jobs.values():
             try:
                 (j["folder"]/"stop").touch()
