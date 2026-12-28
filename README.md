@@ -8,10 +8,6 @@ A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam ga
 
 ![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.2)
 
-**Upgrading from an earlier version?** Exit the old copy from its tray menu before opening the new EXE. If startup was enabled, disable it in the old copy first and enable it again in the new copy. Your saved queue and settings carry over.
-
-**Security notice** — A Windows Defender detection was reported for the earlier v1.2 executable. The cause remains unverified. This build is unsigned. If Defender flags it, leave it quarantined and report the detection. [SHA-256 checksums](downloads/SHA256SUMS.txt) identify the files and cannot determine safety.
-
 ## New in v1.3.2
 
 - **Window movement** — Drag the title, stats, status bar or empty space. Windows moves the frame and contents together. Launching Steam Queue again restores the existing window.
