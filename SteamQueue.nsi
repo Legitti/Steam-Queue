@@ -3,16 +3,16 @@ Target amd64-unicode
 ManifestDPIAware true
 ManifestDPIAwareness PerMonitorV2,PerMonitor,System
 Name "Steam Queue"
-VIProductVersion "1.3.3.7"
+VIProductVersion "1.3.4.0"
 VIAddVersionKey /LANG=1033 "ProductName" "Steam Queue"
 VIAddVersionKey /LANG=1033 "FileDescription" "Steam Queue"
 VIAddVersionKey /LANG=1033 "CompanyName" "Legitti"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Legitti"
 VIAddVersionKey /LANG=1033 "Comments" "https://github.com/Legitti/Steam-Queue"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.3.3-BETA.7"
-VIAddVersionKey /LANG=1033 "ProductVersion" "1.3.3-BETA.7"
+VIAddVersionKey /LANG=1033 "FileVersion" "1.3.4"
+VIAddVersionKey /LANG=1033 "ProductVersion" "1.3.4"
 Icon "SteamQueue.ico"
-OutFile "SteamQueue-1.3.3-BETA.7.exe"
+OutFile "SteamQueue-1.3.4.exe"
 RequestExecutionLevel user
 SilentInstall silent
 AutoCloseWindow true

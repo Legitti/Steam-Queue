@@ -1,4 +1,4 @@
-Steam Queue v1.3.3-BETA.7 • In-app Steam sign-in
+Steam Queue v1.3.4 • In-app Steam sign-in
 
 Requirements
 Windows 10 or 11 x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime.
@@ -7,7 +7,7 @@ If necessary, get the Evergreen Runtime from Microsoft at
 https://developer.microsoft.com/microsoft-edge/webview2/
 The old Card Helper extension is no longer used and can be removed.
 
-1. Quit the old Steam Queue from its tray menu. Check for the v1.3.3-BETA.7 badge.
+1. Quit the old Steam Queue from its tray menu. Check for the v1.3.4 badge.
 2. Open the new EXE. Save your 17-digit Steam ID in Settings and review your Steamworks DLL.
    Use the same account in the Steam desktop client and Steam Queue.
    On startup, Steam Queue checks the saved Steam Community session in the background.

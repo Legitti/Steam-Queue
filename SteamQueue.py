@@ -6,7 +6,7 @@ import urllib.error
 import tkinter as tk
 from tkinter import ttk, filedialog
 
-VERSION="v1.3.3-BETA.7"
+VERSION="v1.3.4"
 FONT = "Segoe UI" if os.name=="nt" else "DejaVu Sans"
 
 TITLE_FONT=FONT
