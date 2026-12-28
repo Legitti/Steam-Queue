@@ -2,7 +2,9 @@
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
-**[Download v1.3.2 for Windows x64](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.2/downloads/SteamQueue-1.3.2.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
+**Latest stable release · [v1.3.2 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.3.2)**
+
+[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.2/downloads/SteamQueue-1.3.2.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.2/downloads/SteamQueue-1.3.2-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.2/downloads/SteamQueue-1.3.2-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.3.2/downloads/SHA256SUMS.txt)
 
 ![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.2)
 
@@ -12,9 +14,11 @@ A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam ga
 
 ## New in v1.3.2
 
-Drag the title, stats, status bar or empty space to move the window. Windows now handles the move so the frame and contents stay together. The app also improves text and icon rendering at 125% scaling.
-
-Steam Queue checks GitHub at startup. Open **Updates & Patch Notes** to review changes and download a new EXE. The app checks the download against the tagged SHA-256 list. Installation is manual. Stable builds check for stable releases.
+- **Window movement** — Drag the title, stats, status bar or empty space. Windows moves the frame and contents together. Launching Steam Queue again restores the existing window.
+- **Display scaling** — Text, controls and icons render more sharply at 125% Windows scaling.
+- **Queue controls** — The Queue count follows your search and beta filters. The scrollbar sits inside the game list.
+- **Timers and limits** — Set either duration to zero to run one batch until you press **Stop**. Separately, a run limit of zero (∞) removes the cap on how many games a run can include.
+- **Updates** — Steam Queue checks GitHub for stable releases at startup. Open **Updates & Patch Notes** to review changes and download an EXE. The app verifies the download against the release’s SHA-256 checksums before you choose when to restart.
 
 ![Steam Queue update window](SteamQueue-updates.png)
 
