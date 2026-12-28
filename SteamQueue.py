@@ -221,7 +221,7 @@ def worker(library, appid, seconds):
     try:
         print(f"Steam initialized via {name} for AppID {appid}. Timer started.", flush=True)
         Path("ready").touch()
-        deadline = time.monotonic() + int(seconds)
+        deadline = float("inf") if seconds=="cards" else time.monotonic() + int(seconds)
         while time.monotonic() < deadline:
             api.SteamAPI_RunCallbacks()
             if Path("stop").exists(): sys.exit(2)
@@ -234,7 +234,7 @@ BLACK, PANEL, GOLD, WHITE, MUTED = "#000000", "#1A1A1A", "#F9B420", "#F4F1EA", "
 HOME = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "SteamQueue"
 STATE = HOME / "progress.json"
 DEFAULT = dict(steamid="", dll="", low=60, high=120, gap=3, limit=0)
-VIEWS = ("Queue", "Unplayed", "All games", "Completed", "Failed")
+VIEWS = ("Queue", "Unplayed", "All games", "Cards", "Completed", "Failed")
 
 
 def parse_text(text):
@@ -285,6 +285,9 @@ def label(parent, text, size=10, color=WHITE, bold=False, side="left"):
 # CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — recolored and rasterized.
 ICON_NAMES = {'Import TXT': 'file-import', 'Fetch games': 'cloud-arrow-down', 'Settings': 'gear', 'Queue': 'list-ul', 'Unplayed': 'clock', 'All games': 'gamepad', 'Completed': 'circle-check', 'Failed': 'triangle-exclamation', 'Queue selected': 'plus', 'Queue visible': 'layer-group', 'Remove selected': 'minus', 'Clear queue': 'trash-can', 'Export queue': 'file-export', 'Start queue': 'play', 'Stop': 'stop', 'Auto-detect': 'magnifying-glass', 'Browse': 'folder-open', 'Save settings': 'floppy-disk', 'Fetch library': 'cloud-arrow-down', 'Search': 'magnifying-glass'}
 ICON_NAMES["Start"] = "play"
+ICON_NAMES["Cards"]="layer-group"
+ICON_NAMES["Get Card Helper"]="folder-open"
+ICON_NAMES["Fetch cards"]="cloud-arrow-down"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
@@ -535,6 +538,9 @@ def entry(parent, value="", width=18, **kw):
 def tooltip(app):
     d = app.data
     title = "Steam Queue"
+    if app.card_scan or app.farming:
+        name=d["games"][app.active][0][:35] if app.active else "Scanning badges"
+        return f"Steam Queue • Cards\n{name}\n{sum(app.drops.values())} drops left across {len(app.drops)} games"
     if app.stopping:
         line = "Stopping…"
     elif app.active:
@@ -692,6 +698,57 @@ class Tray:
         self.u.DestroyIcon(self.n.icon)
 
 
+class CardBridge:
+    """Short-lived loopback connection for the paired Steam Badges tab."""
+    def __init__(self,sid):
+        import secrets
+        from http.server import BaseHTTPRequestHandler
+        from socketserver import ThreadingTCPServer
+        self.inbox=queue.Queue(maxsize=8)
+        self.token=secrets.token_hex(24)
+        self.paired=False
+        self.last=time.monotonic()
+        self.command={"action":"scan"}
+        bridge=self
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self,*args):
+                pass
+            def setup(self):
+                super().setup()
+                self.connection.settimeout(6)
+            def do_POST(self):
+                if (self.path!="/steamqueue/cards" or self.headers.get("X-SteamQueue")!=bridge.token
+                    or self.headers.get("Host")!=f"127.0.0.1:{self.server.server_address[1]}"):
+                    return self.send_error(403)
+                try:
+                    n=int(self.headers.get("Content-Length","0"))
+                    if not 0<n<=4000000: raise ValueError()
+                    item=json.loads(self.rfile.read(n))
+                    if not isinstance(item,dict): raise ValueError()
+                    bridge.inbox.put_nowait(item)
+                except (ValueError,queue.Full,RecursionError):
+                    return self.send_error(400)
+                bridge.paired=True
+                bridge.last=time.monotonic()
+                # Counts are consumed on Tk's thread. Don't request the same check twice.
+                result=bridge.command if item.get("type") in ("hello","ping") else {"action":"wait"}
+                payload=json.dumps(result).encode()
+                self.send_response(200)
+                self.send_header("Content-Type","application/json")
+                self.send_header("Content-Length",str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+        self.server=ThreadingTCPServer(("127.0.0.1",0),Handler)
+        self.server.daemon_threads=True
+        self.url=f"https://steamcommunity.com/profiles/{sid}/badges/?l=english#sq={self.server.server_address[1]}-{self.token}-{sid}"
+        threading.Thread(target=self.server.serve_forever,args=(.15,),daemon=True).start()
+
+    def close(self):
+        self.command={"action":"end"}
+        self.server.shutdown()
+        self.server.server_close()
+
+
 class App:
     def __init__(self, root):
         self.r = root
@@ -709,6 +766,10 @@ class App:
         self.cfg = self.data["settings"]
         self.active = self.next = None
         self.jobs = {}
+        self.drops,self.card_errors={},{}
+        self.bridge=None
+        self.farming=self.card_scan=self.waiting_count=False
+        self.card_seq=0
         self.cfg.setdefault("parallel",1)
         self.cfg.setdefault("shuffle",False)
         self.running = self.stopping = self.loading = False
@@ -730,7 +791,7 @@ class App:
         tabs = bar(outer,pady=(0,12))
         for view in VIEWS:
             self.tabs[view] = button(tabs,view,lambda v=view:self.show(v))
-        self.search = entry(tabs,width=17)
+        self.search = entry(tabs,width=12)
         self.search.bind("<KeyRelease>",lambda e:self.refresh())
         tk.Label(tabs,image=root.symbols["magnifying-glass",False],bg=BLACK).pack(side="right",padx=4)
         bottom = tk.Frame(outer,bg=BLACK)
@@ -792,6 +853,7 @@ class App:
                 self.tray = Tray(self)
             except (OSError,AttributeError,ctypes.ArgumentError):
                 self.status.config(text="System tray unavailable. Closing the window will exit.")
+        self.card_timer=root.after(500,self.card_tick)
         root.bind_all("<Control-q>",lambda event:self.close())
 
     def hide_or_close(self):
@@ -814,7 +876,7 @@ class App:
     def details(self,event):
         a = self.tree.identify_row(event.y)
         if a:
-            messagebox.showinfo("Game details",f"{self.data['games'][a][0]}\nAppID {a}\n"+self.data["errors"].get(a,""))
+            messagebox.showinfo("Game details",f"{self.data['games'][a][0]}\nAppID {a}\n"+(self.card_errors if self.view=="Cards" else self.data["errors"]).get(a,""))
 
     def save(self):
         try:
@@ -828,6 +890,8 @@ class App:
             return False
 
     def show(self,v):
+        if self.running and ((v=="Cards") != (self.farming or self.card_scan)):
+            return
         self.view = v
         self.search.delete(0,"end")
         self.refresh()
@@ -837,7 +901,9 @@ class App:
         d,c = self.data,self.cfg
         games,pending,done,errors = (d[k] for k in ("games","pending","done","errors"))
         unplayed = [a for a,g in games.items() if g[1]==0]
-        groups = [pending,unplayed,games,done,errors]
+        groups = [pending,unplayed,games,self.drops,done,errors]
+        cards=self.view=="Cards"
+        self.tree.heading("Minutes",text="Drops left" if cards else "Minutes")
         for v,group in zip(VIEWS,groups):
             self.tabs[v].configure(image=self.r.symbols[ICON_NAMES[v],v==self.view],text=f" {v}  {len(group)}",bg=GOLD if v==self.view else PANEL,
                                    fg=BLACK if v==self.view else WHITE)
@@ -852,15 +918,23 @@ class App:
                 continue
             state = ("Running" if a in self.jobs else "Failed" if a in errors else "Queued" if a in waiting
                      else "Completed" if a in finished else "Available")
+            if cards:
+                state="Failed" if a in self.card_errors else "Running" if a in self.jobs else "Checking" if a==self.active else "Available"
+                mins=self.drops[a]
             self.tree.insert("","end",iid=a,values=(name,a,"—" if mins is None else mins,state),tags=(state,"stripe") if index%2 else (state,))
         self.tree.selection_set([a for a in old if self.tree.exists(a)])
         self.tree.yview_moveto(pos)
         self.summary.config(text=f"Steam ID  {c['steamid'] or 'Not set'}     /     {c['low']}–{c['high']}s per game     /     {c['gap']}s gap     /     {c['parallel']} at once     /     {'Shuffle' if c['shuffle'] else 'In order'}     /     Run limit  {c['limit'] or 'None'}")
+        if cards:
+            self.summary.config(text="Trading cards    /    One game at a time    /    Stops at zero drops    /    Keep the Badges tab open")
         busy = self.running or self.loading
         for w in self.controls:
-            w.config(state="disabled" if busy else "normal")
+            w.config(state="disabled" if busy or (cards and w.caption not in ("Fetch games","Import TXT")) else "normal")
         self.sync_run_button()
         self.count.config(text=f"{len(pending):,} remaining    /    {len(done):,} completed")
+
+        if cards:
+            self.count.config(text=f"{len(self.drops)} games    /    {sum(self.drops.values())} drops left")
 
     def edit(self,action):
         d = self.data
@@ -1041,11 +1115,227 @@ class App:
             if self.cfg["steamid"] and c["steamid"]!=self.cfg["steamid"]:
                 self.data.update(games={},pending=[],done=[],errors={})
             c["review"] = self.cfg.get("review",False) and c["dll"]==self.cfg["dll"]
+            if self.cfg["steamid"]!=c["steamid"]:
+                self.disconnect_cards()
+                self.drops.clear()
+                self.card_errors.clear()
             self.cfg = self.data["settings"] = c
             self.save()
             self.refresh()
             win.destroy()
         button(bar(win,pady=(15,0)),"Save settings",apply,True,"right")
+
+    def disconnect_cards(self):
+        if self.bridge:
+            self.bridge.close()
+            self.bridge=None
+
+    def fetch_cards(self):
+        import webbrowser
+        if self.running or self.loading:
+            return
+        if not self.cfg["steamid"]:
+            messagebox.showinfo("Steam ID","Save your 17-digit Steam ID in Settings before fetching cards.")
+            return self.settings()
+        self.disconnect_cards()
+        self.drops={}
+        self.card_errors={}
+        try:
+            self.bridge=CardBridge(self.cfg["steamid"])
+            if not webbrowser.open(self.bridge.url):
+                raise OSError("Could not open your browser.")
+        except OSError as e:
+            self.disconnect_cards()
+            return messagebox.showerror("Card connection",str(e))
+        self.card_scan=self.running=True
+        self.show("Cards")
+        self.overall.config(text="")
+        self.progress.scope="Scan"
+        self.progress.update_target(0,True)
+        self.status.config(text="Waiting for Card Helper in your browser. Keep the Steam Badges tab open.")
+
+    def card_event(self,msg):
+        kind=msg.get("type")
+        if kind=="error":
+            reason=str(msg.get("message",""))[:135]
+            return self.end_cards(reason or "Card Helper disconnected.")
+        if self.card_scan:
+            if kind=="page":
+                page,pages=int(msg["page"]),int(msg["pages"])
+                if not 1<=page<=pages: raise ValueError()
+                self.status.config(text=f"Reading Steam badge page {page} of {pages}…")
+                self.progress.update_target(100*page/pages)
+            elif kind=="list":
+                rows=msg["games"]
+                if not isinstance(rows,list): raise ValueError()
+                counts={}
+                names={}
+                for a,name,n in rows:
+                    if not (isinstance(a,str) and re.fullmatch("[1-9][0-9]{0,9}",a) and int(a)<2**32
+                            and isinstance(name,str) and type(n) is int and 0<n<=10000):
+                        raise ValueError()
+                    counts[a]=n
+                    names[a]=" ".join(name.split())[:200]
+                for a,name in names.items():
+                    self.data["games"].setdefault(a,[name or f"App {a}",None])
+                self.drops=counts
+                self.bridge.command={"action":"wait"}
+                self.running=self.card_scan=False
+                self.progress.update_target(100,True)
+                self.refresh()
+                self.status.config(text=f"{sum(counts.values())} drops across {len(counts)} games. Keep the tab open and press Start." if counts else "Steam reported no remaining drops in this scan.")
+                if not counts: self.disconnect_cards()
+            return
+        if not self.farming or kind!="count" or not self.waiting_count:
+            return
+        if msg.get("seq")!=self.card_seq or msg.get("id")!=self.active:
+            return
+        n=msg["count"]
+        if type(n) is not int or not 0<=n<=10000:
+            raise ValueError()
+        if os.name=="nt":
+            import winreg
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r"Software\Valve\Steam\ActiveProcess") as key:
+                    account=winreg.QueryValueEx(key,"ActiveUser")[0]
+            except OSError:
+                account=None
+            if isinstance(account,int) and str(76561197960265728+account)!=self.cfg["steamid"]:
+                return self.end_cards("Sign in to the same Steam account on desktop and in the browser, then fetch again.")
+        self.waiting_count=False
+        self.bridge.command={"action":"wait"}
+        a=self.active
+        self.card_total+=max(0,n-self.drops[a])
+        if n==0:
+            del self.drops[a]
+        else:
+            self.drops[a]=n
+        self.card_progress()
+        self.refresh()
+        if not n:
+            if self.jobs:
+                self.signal_card_stop()
+            else:
+                self.next_card()
+            return
+        if not self.jobs:
+            try:
+                self.spawn_worker(a,"cards")
+            except OSError as exc:
+                return self.end_cards(f"Launch failed • {exc}")
+        self.check_at=time.monotonic()+120
+        self.card_status()
+        self.refresh()
+
+    def card_status(self):
+        title=self.data["games"][self.active][0][:44]
+        n=self.drops[self.active]
+        unit="drop" if n==1 else "drops"
+        self.status.config(text=f"{title}   •   {n} {unit} left   •   Checking every 2 min")
+
+    def card_progress(self):
+        left=sum(self.drops.values())
+        self.overall.config(text=f"{self.card_total-left} / {self.card_total} drops      ")
+        self.progress.update_target(100*(self.card_total-left)/self.card_total,reset=not left)
+
+    def start_cards(self):
+        if not self.bridge or not self.drops:
+            return self.get()
+        if not self.library_ready():
+            return
+        self.farming=self.running=True
+        self.stopping=False
+        self.card_errors={}
+        self.card_list=list(self.drops)
+        self.card_total=sum(self.drops.values())
+        self.progress.scope="Drops"
+        self.progress.update_target(0,True)
+        self.card_progress()
+        self.next_card()
+
+    def next_card(self):
+        self.active=None
+        if not self.card_list:
+            return self.end_cards("Steam confirmed zero drops for all scanned games." if not self.drops else "Some games failed. Fetch cards again to retry.")
+        self.active=self.card_list.pop(0)
+        self.began=None
+        self.refresh()
+        if self.tree.exists(self.active):
+            self.tree.see(self.active)
+        self.request_count()
+
+    def request_count(self):
+        self.card_seq+=1
+        self.waiting_count=True
+        self.requested=time.monotonic()
+        self.bridge.command={"action":"check","seq":self.card_seq,"id":self.active}
+        self.status.config(text="Checking drops   •   "+self.data["games"][self.active][0][:55])
+
+    def signal_card_stop(self):
+        self.card_stop_at=time.monotonic()
+        for job in self.jobs.values():
+            try:
+                (job["folder"]/"stop").touch()
+            except OSError:
+                job["proc"].kill()
+
+    def end_cards(self,reason):
+        self.disconnect_cards()
+        self.waiting_count=False
+        if self.jobs and self.farming:
+            self.card_reason=reason
+            self.stopping=True
+            self.signal_card_stop()
+            self.sync_run_button()
+            return
+        if self.card_scan or self.farming:
+            self.active=None
+            self.card_scan=self.farming=False
+            self.finish(reason)
+        elif self.view=="Cards":
+            self.status.config(text=reason)
+            self.refresh()
+
+    def card_tick(self):
+        if self.exiting: return
+        try:
+            while self.bridge and not self.bridge.inbox.empty():
+                self.card_event(self.bridge.inbox.get_nowait())
+            now=time.monotonic()
+            if self.bridge and not self.bridge.paired and now-self.bridge.last>45:
+                self.end_cards("No connection. Install Card Helper in your default browser, sign in and fetch again.")
+            if self.bridge and (now-self.bridge.last>210 or (self.waiting_count and now-self.requested>210)):
+                self.end_cards("Card Helper timed out. Check the browser tab and fetch cards again.")
+            if not self.farming: return
+            a=self.active
+            j=self.jobs.get(a)
+            if j:
+                proc=j["proc"]
+                if proc.poll() is not None:
+                    del self.jobs[a]
+                    try:
+                        reason=(j["folder"]/"worker.log").read_text(encoding="utf-8",errors="replace").strip()
+                        j["temp"].cleanup()
+                    except OSError:
+                        reason=""
+                    if self.stopping: return self.end_cards(self.card_reason)
+                    if a in self.drops:
+                        self.card_errors[a]=reason[-350:] or "Steam worker stopped."
+                        if len(self.card_errors)>=3 or proc.returncode==78:
+                            return self.end_cards("Card run stopped. Double-click a failed game for details.")
+                    return self.next_card()
+                if self.stopping or a not in self.drops:
+                    if now-self.card_stop_at>3: proc.kill()
+                    return
+                if not (j["folder"]/"ready").exists() and now-j["launched"]>30:
+                    return self.end_cards("Steam initialization timed out.")
+                if not self.waiting_count and now>=self.check_at:
+                    self.request_count()
+        except (ValueError,KeyError,TypeError,OSError,OverflowError):
+            self.end_cards("Unable to verify card drops. Check Steam and fetch again.")
+        finally:
+            if not self.exiting:
+                self.card_timer=self.r.after(500,self.card_tick)
 
     def get(self):
         if not self.cfg["steamid"]:
@@ -1062,11 +1352,22 @@ class App:
                 return messagebox.showerror("Invalid key","Paste the 32-character Steam Web API key.",parent=win)
             win.destroy()
             self.loading = True
+            self.disconnect_cards()
+            self.drops.clear()
             self.refresh()
             self.status.config(text="Fetching library from Steam…")
             threading.Thread(target=fetch,args=(self.cfg["steamid"],key,self.results),daemon=True).start()
             self.r.after(150,self.receive)
         button(bar(win,pady=(12,0)),"Fetch library",submit,True,"right")
+        label(bar(win,pady=(15,4)),"Trading cards • No API key required",11,GOLD,True)
+        label(bar(win),"Install Card Helper in Chrome or Edge and sign into Steam Community.",10)
+        label(bar(win),"Fetch opens your Badges tab. Keep it open and press Start in Cards.",10,MUTED)
+        buttons=bar(win,pady=10)
+        def helper():
+            import webbrowser
+            webbrowser.open("https://github.com/Legitti/Steam-Queue#trading-cards")
+        button(buttons,"Get Card Helper",helper)
+        button(buttons,"Fetch cards",lambda:(win.destroy(),self.fetch_cards()),True,"right")
         win.bind("<Return>",lambda e:submit())
 
     def receive(self):
@@ -1093,9 +1394,12 @@ class App:
 
     def sync_run_button(self):
         action="Stop" if self.running else "Start"
-        enabled=self.running or self.selected_only.get() or bool(self.data["pending"])
+        cards=self.view=="Cards"
+        if cards and not self.running and not (self.bridge and self.drops):
+            action="Fetch cards"
+        enabled=cards or self.running or self.selected_only.get() or bool(self.data["pending"])
         blocked=self.loading or self.stopping or self.exiting or not enabled
-        self.mode.config(state="disabled" if self.running or self.loading else "normal")
+        self.mode.config(state="disabled" if cards or self.running or self.loading else "normal")
         self.startbtn.light_symbol=self.r.symbols[ICON_NAMES[action],False]
         self.startbtn.config(text="Stopping…" if self.stopping else action,
                              image=self.r.symbols[ICON_NAMES[action],True],
@@ -1104,6 +1408,8 @@ class App:
     def toggle_run(self):
         if self.running:
             self.stop()
+        elif self.view=="Cards":
+            self.start_cards()
         elif self.selected_only.get():
             self.start_selected()
         else:
@@ -1137,15 +1443,7 @@ class App:
         ids = list(d["pending"] if selection is None else selection)
         if self.exiting or self.running or self.loading or not ids:
             return
-        if not Path(self.cfg["dll"]).is_file():
-            messagebox.showinfo("Choose a library","Select a trusted steam_api64.dll in Settings, then start again.")
-            return self.settings()
-        if self.scanning:
-            return messagebox.showinfo("Steamworks","DLL search in progress. Try again shortly.")
-        if self.cfg.get("review"):
-            if not messagebox.askyesno("Check the detected library","Use this DLL? Only continue if you trust this installation.\n\n"+self.cfg["dll"]):
-                return self.settings()
-            self.cfg["review"] = False
+        if not self.library_ready(): return
         if self.cfg["shuffle"]:
             random.shuffle(ids)
         self.todo = ids[:self.cfg["limit"] or None]
@@ -1170,8 +1468,41 @@ class App:
         self.total = len(self.todo)
         self.processed = 0
         self.halt = ""
+        self.disconnect_cards()
         self.show("Queue")
         self.launch()
+
+    def library_ready(self):
+        if not Path(self.cfg["dll"]).is_file():
+            messagebox.showinfo("Choose a library","Select a trusted steam_api64.dll in Settings, then start again.")
+            self.settings(); return False
+        if self.scanning:
+            messagebox.showinfo("Steamworks","DLL search in progress. Try again shortly.")
+            return False
+        if self.cfg.get("review"):
+            if not messagebox.askyesno("Check the detected library","Use this DLL? Only continue if you trust this installation.\n\n"+self.cfg["dll"]):
+                self.settings(); return False
+            self.cfg["review"] = False
+        return True
+
+    def spawn_worker(self,a,duration):
+        temp = None
+        try:
+            temp = tempfile.TemporaryDirectory()
+            folder = Path(temp.name)
+            with (folder/"worker.log").open("wb") as out:
+                proc = subprocess.Popen([sys.executable,"-I",str(Path(__file__).resolve()),"--worker",
+                    str(Path(self.cfg["dll"]).resolve()),a,str(duration)],cwd=folder,
+                    stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,
+                    creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
+                    env=dict(os.environ,PYTHONIOENCODING="utf-8"))
+            self.group.attach(proc)
+            self.jobs[a] = dict(temp=temp,folder=folder,proc=proc,seconds=duration,
+                                launched=time.monotonic(),began=None)
+        except OSError as exc:
+            if temp:
+                temp.cleanup()
+            raise
 
     def launch(self):
         if self.exiting: return
@@ -1186,22 +1517,9 @@ class App:
         self.r.update_idletasks()
         for a in batch:
             duration = random.randint(self.cfg["low"],self.cfg["high"])
-            temp = None
             try:
-                temp = tempfile.TemporaryDirectory()
-                folder = Path(temp.name)
-                with (folder/"worker.log").open("wb") as out:
-                    proc = subprocess.Popen([sys.executable,"-I",str(Path(__file__).resolve()),"--worker",
-                        str(Path(self.cfg["dll"]).resolve()),a,str(duration)],cwd=folder,
-                        stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,
-                        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
-                        env=dict(os.environ,PYTHONIOENCODING="utf-8"))
-                self.group.attach(proc)
-                self.jobs[a] = dict(temp=temp,folder=folder,proc=proc,seconds=duration,
-                                    launched=time.monotonic(),began=None)
+                self.spawn_worker(a,duration)
             except OSError as exc:
-                if temp:
-                    temp.cleanup()
                 self.halt = f"Launch failed • {exc}"
                 break
         self.refresh()
@@ -1281,6 +1599,8 @@ class App:
         self.refresh()
 
     def stop(self):
+        if self.card_scan or self.farming:
+            return self.end_cards("Card session stopped. Fetch again to refresh remaining drops.")
         if not self.running or self.stopping:
             return
         if not self.jobs:
@@ -1309,6 +1629,7 @@ class App:
         finally:
             self.confirming=False
         self.exiting=True
+        self.r.after_cancel(self.card_timer)
         if self.next is not None:
             self.r.after_cancel(self.next)
             self.next=None
@@ -1338,6 +1659,7 @@ class App:
                 self.r.destroy()
 
     def cleanup_workers(self):
+        self.disconnect_cards()
         self.group.close()
         for job in self.jobs.values():
             proc=job["proc"]

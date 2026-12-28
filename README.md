@@ -1,10 +1,10 @@
-# Steam Queue v1.0
+# Steam Queue v1.1
 
-A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed idle sessions.
+A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
-**[Download v1.0 for Windows x64](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.0.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
+**[Download v1.1 for Windows x64](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.1.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
 
-![Steam Queue with a sample library and three active timers](SteamQueue-preview.png?v=1.0)
+![Steam Queue with a sample library and three active timers](SteamQueue-preview.png?v=1.1)
 
 **Upgrading from an earlier version?** Exit the old copy from its tray menu before opening the new EXE. If startup was enabled, disable it in the old copy first and enable it again in the new copy. Your saved queue and settings carry over.
 
@@ -19,6 +19,20 @@ A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam ga
 The gold bar and percentage show progress through the current game or batch. The **Run** counter shows processed games and the overall percentage including partial timers. A failed attempt counts as processed but remains queued for retry.
 
 Steam Queue attempts to report games as running without launching the games themselves. Automated idling may violate Steam rules. **Completed** means a local timer finished. Refresh your library to check credited minutes. Steam may not credit every session.
+
+## Trading cards
+
+![Cards view showing sample data](SteamQueue-cards.png)
+
+1. [Download Card Helper](downloads/SteamQueue-CardHelper.zip?raw=true) and extract it to a permanent folder. In your default browser, open `chrome://extensions` or `edge://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
+2. Sign in to the same account in the Steam desktop client and Steam Community in that browser. Save your 17-digit Steam ID in **Settings**.
+3. Choose **Fetch games → Fetch cards**. Leave the Badges tab open and awake. The helper reads badge pages in English and lists games with remaining drops. This scan does not require a Web API key.
+4. Review **Cards** and press **Start**. The app checks each game before starting it, then about every two minutes. It removes the game from Cards when Steam reports zero remaining drops. The bar tracks drops across the scan. Timed queue settings and history are separate.
+5. **Stop** ends the session. Fetch again after stopping, losing the connection, or seeing a Steam error. An unreadable count never counts as zero.
+
+**Account risk** — Automated idling may violate Steam rules. Steam controls eligibility and timing. An unchanged count can keep a game running indefinitely. The helper needs an existing browser sign-in. It sends game IDs, titles, counts and scan status to a temporary listener on this PC. It does not send cookies or passwords to Steam Queue. [Review the extension source](CardHelper/).
+
+The scan and worker flow was tested with simulated Steam responses. Live card awards have not been verified.
 
 ## Controls and storage
 
