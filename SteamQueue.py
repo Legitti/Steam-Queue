@@ -6,7 +6,7 @@ import urllib.error
 import tkinter as tk
 from tkinter import ttk, filedialog
 
-VERSION="v1.3.2"
+VERSION="v1.3.3-BETA.7"
 FONT = "Segoe UI" if os.name=="nt" else "DejaVu Sans"
 
 TITLE_FONT=FONT
@@ -315,16 +315,24 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 REPO="Legitti/Steam-Queue"
 RELEASES="https://github.com/"+REPO+"/releases"
-LOCAL_NOTES="""## Display scaling
-Sharper text, icons and window controls at 125% scaling.
-## Window controls
-Windows now moves the frame and contents together when dragging the title, stats or empty space.
-Updates remembers its position and grows to fit longer notes.
-## Queue and timers
-An unlimited run now shows ∞. Set either timer to 0 to run until stopped.
-Queue counts follow your search and beta filters.
+LOCAL_NOTES="""## Startup and footer
+Fixed the QueueFrame.dll startup error on Windows.
+Removed Close to Tray and Quit from the footer. Use the title-bar X to follow your tray setting, or Ctrl+Q to exit.
+## Window and login
+Resize the queue with fewer redraws and dark rounded window edges.
+Steam Login retries a failed startup check and verifies the saved account on Steam Community.
+## Checkboxes
+Selected checkmarks stay gold when you hover over the box or its label.
+## Window and search
+Resize from the lower-right corner using native Windows controls.
+Search sits below the tabs with examples inside the field. Steam Login is beside the tabs.
+## Steam Login
+Steam Queue checks your saved Steam Community session at startup. Choose Steam Login if you need to sign in again.
+## Queue controls
+Stop After Batch stays checked across timed runs until you uncheck it.
+Run Limit shows the game count for this run. Set it to 0 for no cap.
 ## Updates
-Steam Queue checks GitHub at launch. New versions appear in the footer."""
+Check Again returns to its normal color after the check finishes."""
 
 def version_key(tag):
     m=re.fullmatch(r"v(\d{1,5})\.(\d{1,5})\.(\d{1,5})(?:-BETA(?:[.-](\d{1,5}))?)?",tag,re.I)
@@ -464,7 +472,6 @@ EXTRA_ICONS.update({'xmark': {12: 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9A
 ICON_NAMES.update({"Stop and quit":"power-off","Keep running":"play","OK":"circle-check",
     "Cancel":"xmark","Copy":"copy","Stay open":"xmark","Continue":"circle-check",
     "Change account":"user","Include games":"plus","Use library":"circle-check"})
-ICON_NAMES["Close to tray"]="arrows-down-to-line"
 ICON_NAMES["Forget key"]="trash-can"
 EXTRA_ICONS.update({'gauge-high': {12: 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAABWklEQVR4nD3Qz0qUYRTA4d857+v3fU01qUStakbXpUh0FZKtKiPoFqJNkAltmoTaRBdh1LJx2aJtQZCCQZswF+YibTAHv3/vOe16LuERd1QEqzZ6d0OUh0HlOkAyPqVkr/PFn+vuqACcvO8PivNhhSiUv5qXCF5cyh5xlKhH7SC/ubsq1Ub/djYd3lYHditmvkyQUzSepNC6HdtC1tXZ+sjuRDdfIQqO3W9KLhcXwnx9kP5Weyez+WT+jULxkT3WiY5eqfebFyp0i3NhHsDxp8VksRwi3+v9dm2iI1ejAyjg/Eag+ZM+Jk/vBPmcat8miDgg5bC3mU/FOcypRva1WNpZACiHvc28G+YIQnnYbkWDNUp7Y8mTBs76h5mLx2PQ4B0rLWmQoEGeC0A17D/LTusTBKpjOwTIz+g0DvXYBvmNnVX5Hz6cuRcyf2At1wA08oVWX8XFH+vu6D+Pg54dHMfSBwAAAABJRU5ErkJggg==', 16: 'iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAACM0lEQVR4nF3SP2sUURQF8HPve/Nn15AoCRbKOotWivgF7CwUTFzByBaGYG0lSipLWzVg4SfQRLIKhk3M9xACNiK7iSJIEshu2Jk38969FmENeqpTnOrwIwDQDgy1EfKPFy7aCfNYVWcN0SUAENFvbGmrHITXtfs738dbGpfRp+ZifArLxvAMROEK6ROAOOUMAILqXlngab3Ve6sdGAIA180exGfsCgpB5RSckJqiaoxKpfpUvAsQ1CuoRigPw0LS6q/SaLOZWcYXTmjCDfW6tcjiSV5zw9CJLBkF3fCVrkHxMIopDZUMI9A1ZmApSnlKnaolZKp6TktFYrnN03a+KuVNOtd7xBY+eJWoZiYdsERFN+slNc6gAFIGSoErFEyoiCnkVdGIES8mZ+2yPwiwEcHl0mebcKN02itzf7Uc+A/CEAB5NGWiUOn6ZOvXHsf0rNwPG1b0SuW0Z2NuMAAQxiFmBUWWauLkN1ifF5vZvWjazqhoXhrh8ZK9k90ooWac2m1raF4UFETXh/vV5XSu/5UIN3Ekag21Y7bbUUJNX8oug2kDhuCc+sqrZyZA5MXp9o8D7cBQoPcQkA/whVMPQyDiLifAyyqXgY2JARUAIOI7AEBtBLK4BQYAlSgmrnIZxKSvTgBMmRUZCXyAZ0NWvH4GALY0K0G9NbBcZ+SHYaHe6q+ekOs2F+MUy8byjDoFJceXjXvwshdyeZLc3Xn3l9z/yKF6WwXnj3/GTxBt+aN/kf8BeX0zhpS64YcAAAAASUVORK5CYII=', 20: 'iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAADb0lEQVR4nG1UTYuWZRS+rnM/z/28X2NRQg7NzDuVtJioTWREgdkiyUhtLDe58gdMRf2FNhFErWrjKhEsZgJ1hBYN4SI/+lgELjTFd1QMsRbO+3U/932f0+JVMemsDodznXMuONdF3Ak7Csf9yAAQT3YXSR5QxTZT2wwAFN5yDmdU7XD5Rm/5QQzvL2x8+8RzzYfwuQNegwBIADwnm2oDCgAGZMVaHsb3q7ev/XEXy7tJf2V+Z6ON75yXTt1XAEhSMKU6fwwAhXefaTYxNVQd53O0QezbYnPxyg92FG5y0ercQnJyrnDSCiMdgNCqJVNhkK823urNAcD4WHe9mnKzUCD0cyorKRQ2zFlfaOxaP1+YQcIJflW1pRX7epu07UnSrTguz1RNmRkfnz8Cg1Udma03dM2A666SA7HWWHVcK/ftazNsZzw+v6eo+H2MlgFs1NSF9kbn79gZXHBOulIQECCNNY6HMtPZhJCS/qMZMINVDboQbK8o7CBIUwXKhjxcZP5etwYXCyfdWJuFYQ4gUko4MbXv8s3xKH9UNIVOICAI0gg7yPGx+Ru+5JY6mdLsmm/KHDIQajMShEGLBmU81Jdaof1b3Rxe8S2Zroe5Z+SsLygx2Q0B7RF6wlSX/PTmrTHYEZRQEGqw2rfIeqS/tPf0TtfN/rt+SzEdRvnwxVH7aVFdoicM9qjg/rg8opoJSDE1q7x4lGRZyqcAYJQPkcxg5DMA4Nw96IPUrvtSZkM0rZqUOtgJZvuk3N07HVeffLms7FQYmFWerKNeNfLxe9RIO8uCBgDeT4aUJSXVtu5b9o7f3fuZgJUOF2LQ9dKTIZp6L7MAwIKmsHNi4CGYkYCFaArCxBM54RJ39Ma21m3Y0QXPnZdvauIl8QQ46SVgMCMzD9EMEo53f6o67pXQ1wTCOQFA3E5WPN/c9eelyfdvfSox/QrDpqwAFLmakqIe5FP+zd6rBIDx6tyCc3JOwFasNRnoqoqMSXuW8OWEApbKQrohmBGWSy+F0gZ5qNsae9fP3xPtaHn+9aLD5aJkO/RVDWZVKY6NifptbAhRM0FWHZEcrR/7aV9z8ep9or0zLKzMPOta5RdOsAMEcm1IOvGbQuCcJ2CAGn5Mg/jBf2zk/4xtfLK7WJDvqeJFUzwGAOLwF4mzRvum3NlbeRDzL48UA0ekDKuUAAAAAElFTkSuQmCC', 24: 'iVBORw0KGgoAAAANSUhEUgAAABUAAAAVCAYAAACpF6WWAAAElElEQVR4nG2VzW9d1RXF19rn3HvfeziID6VVpca2okIrEBIizFCNMilNYycgFJqMsFTxMYA/ACZhBiMYtAO+BskoxVSFfBgok7Su6ABiCVWiKghFL3GboEgFBWO/e889Zy8GxlFUOKOto72X9tY+57eI646WEPgICgCkd2bvp/GIXHMSdkFqQHYk1mhcketE/Zvx3/6/DgB4TVAIJEp3ctedoQnPC9wfaxqSthIaAt13cU3kJCe0XLryTHNw7ZPtegAwANBRRBKlOz1zOAzjh6GyhdJL3YbnXlLq9WX3TVlKWV/22rovvSwMbCEM44ebb88cJlHOHkUEAG633r01+9v6Rvtj7hyxImBEt+mlGTLkrixU+y+eaU/tWmhG8VQ3UQ/C4FKIFmNDTL72w6OHxm9oCcFwCN6emvmFDXksJ3cXlFr9OU38r1XFAAHudisAkOEWAGoaVs3IQoiMuchzco9DHmvfnf05DsGNhES+GCsOrCLheKtZGD/czI/35qx/wQARL3dnZv8h6RUEMnV6IW34Isg2GJh7eDXgQBkvkRDT8u77aPp7yfJ6yNB3Olv/+NYH1s//96ZmavhRMEyXLNaNQRL65GvN/IVpAOhOz1ypKtuZstwAMJC9l1+ae1mMDQlAqVWJgXvT5f993Iya1SpiJvdbG2/bktgQAl8XwG559rF6KuxM2RMEuOCxIaP4aCQwpyTEwBhqAALqyu5AL3SdRIISFAOr/htfz8Ffa46CcjwJAE1tNQwoCaYkCJgzkT91AA5d6Vo9mFot9r2v965y3SvOcWRwx9LUvouX857pvdWI9+TW11Onxa7Vgw5dEQCBuwxSHQaEZ70/mB+fbBbGxz3hn1VjAYALKFW0Cr1I4PcAkMmn7YYAL1htFsbHB/Pjk170vg0ISDXbM7MbVeSouK7Q8XiGbg6Bf4Bj5A41A5pDV/uJlgYHLjzeLe++y8zPSYg0bHqPpyRdtYqvBnJnn7UZKf2H4O0G/igM8HYEUZLQF/jgBrOS/J0QymODA2uXJLBb1oE4ZXX7VclV5FQ95DGAKAkgAUJrJmCFNZGLcjeRp1alL1CMYJ98PRT9jr9au6RzeyoSEsqJtO7rMTJmh6dWpZvIc1FmTQhYMbNwLHeSEUbCAAQSihWpXpc4f+ELnUXEntUswYbzF8971uVYXdtiIGFGWO4kLzpu9f7zH+Ss96opMwl5m159kqy26at/2n0b9yLjOZCEt6d33xYqm+6TtE05CbmaMvNe744OXvyAEti9N3u7kR9TqksGSJgErwe00uuc05+oVX+emH5msFdC5L2plW/nhQiITC7d3fx6/JnhTdhg3/jTPNFirM1CoEnKJCy1Uqx4L4qtdiX/G8VW45agtgSVQ6DF2kydHh3sG3+KN2HGR7Y4OHpo/MZkvRxhxGazI8TvhvO29QIATcWfbH1XLyBcApodIVqFjbThh5uD46VtjP4g+dmE5wnsj5UZstBnwR0yA6tIIBK5dyd5ZvJ1fnbHobVPrreUa6Lf86i/zM4F8Ii75rxgBsAIxKYZLhi5UqgT9QPjlR/yqG8BaGPHsKID6WoAAAAASUVORK5CYII=', 28: 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAFUUlEQVR4nHVVS2yeVxE9Z+79Hv+PHVeVQOJRYoKbKnK6qIQEuyIRFZM6NQqkCyq1ygYkFgg2NAJRJOjC3rCgC7aURRGOEpHYTUFQ6K4LVlVJm4dp7KggIUSRH7G/x71zWPy2cawy3+Yu7jkz35mZe4hDoUUEPo0MAO2rxx61oHOUvuSOR1x4AACC4T8kbol83TMvVk++9/Zh7F7ww8jXL3/i+Niw/JGDZ2PJIbKQOt1XSCwJBCJ12jbo8tZ299OJs/+4dTgJD5O3V4+et4o/j7WN9VuO7HAAqEta23kPAFVpRdPJd//GijFDbn0zd/pONbv2y4NJCAASAoncLE8+X43bfLflkqsjGSRYLEllvZNNXwcAEy+Z8UTqpBGHcgiMcWho1/1CPbe6sMdpWhwdtq9MPleN23y36akMZDUMVTm0CMjDgOwTFuuZtRv1zNoN7/GbMCABeTAQYMgO77Y8VRM23y5NPksiaxGBEti8+unPxGhvQyhhNPV+3d1+SPrnrOAPjIyedT27zgGAGS+GgtN9I5Hqi2hl1wsCFCMEoknJH62fvHvHSIiyF+PAhrlXjiUtZ323furOUnVm7ce5x18sAGachvAWhLeKwOmc4RDnPObp5LobC4oAcoLHgQ0pe5GErFk+esIMX+u3XDQECDDj4wCwvTx5NAR8KieoT8rBWIAMKOBK/qf6qTtLg5n3V3LCv0MkQTiJ2G+5zHS2WT56wig+UwysdMElWrfticYX2uXJN014M0Y+lHqBQMjC7keT+JIE27k6+UQ15GPtjidIEuAueDEIFWXfMEGnkAUJrEpaOW6xiERZ8QtVwY+3rUTujrOgqqa12/n6ys7wdyTcqG/TiCIyVkdCrAqaBCILoE4ZyYdTJ5Ulrev8ZreZF7rOb6YMtUl5n3zEL5SkpF+cfPqdrr3y0DSNp5GElHWj28wLXe83y5KWOknCcRMwAYA5q3HPs9Xs2gUv8qxcrREmQSNy5CJS/Wb+Z1v6rwFAZt8qxq3oe93znM5Us2sXPObZnNUAIIgJu2//q9317sv9qklQgkdjCB+LUcDLD8y8/8HGtamPGvlM3pGDsA/DAoARWAegEFhbCsvt8tEFMi/FyDo7IIeqAc2lFf9X+llpxUsSWHr+ZjFmD6bOc4wcHMSGwHqkKNajpNuxss83jbwu7RHU/D4aoW0FEl4OGPpObxSMc5xZ2dirrF3WYxBBkl0rVAewTSeva5o3umU0+wMCQUJtL283cmp7OTmSxzOyXN/j6ZUNXZuq9GfEkXR5PnWeAQQSOIQVAgHojyb5K92Od0YYASMZiVFzC6P1jW+VPVYlGL6y0uGLyBJYlMXt1GgrBlKCDmKNsH4ntyJesXp27V05LhVjRgnpYHN7lxe1jXUFJkk4Xpsq8dpUSUL37uVjRW1jyeX3jbIjFWNGd16qZ9fePfzY1TkDBGxvNMvaQur8jQJxjqdHPdC1qSOd8tWi4uNd45lA2L3vIQAimoJ+Ek/cXeW+0SxNPluO28vdPU/SSK7dilQNjX3rf5P8t4CBxFeLip9ttyXavqc4DV5+xOLOpj83PLP6Ky2OOvE/w7ky+Xw1YfNp25GzEshAjPagKmmod5VohLaTkzCNFnzfcHbW/cLwoOHs6p21iFDPrS506/k8IzarIyEaQQEZBLpeud3Iqd3IqeuVwZGERrA6EiIjNpv1fH44t7qwZ2L3efJBX26WPvlwKIoXsGf6SchJyD66FwwIkUAcmT6gy7nvf1Kf+fvt/2v6h5MAQPv7YyfNdQ7SKQnH3fEgAJjhAzPcFPi6Gy9WX37vr4exe/Ff8jpG1ewHjx8AAAAASUVORK5CYII=', 32: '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', 40: 'iVBORw0KGgoAAAANSUhEUgAAACMAAAAjCAYAAAAe2bNZAAAJYklEQVR4nI1YXYxdV3X+vrX3OefeOzPYBqqAMJ4JQaKKW9om4V9qcKjjME4CBjpI4aGg0qJSFYkHIqjapoEHJIqohCrUCCnw0BJlIjDJ2AETqB2ightIoMKJWhWSmbEbBVzFJDP35/zs9fXhzp258+ewj+7D1d577W+t9a2119rEZYYE4gwCD6EBgIvffN3Uy1vV9Y37YRffCGAG0ksB5oAqkM8Z8TRMjyLZd2OnfYaHnlwFAJ1GxNuRSGi383gZIEbCAaD/remZSP45gLlIXoWMQCN4ApILEkACwQgLACKBWmhcvzDDvVVPX24fW1rcKvc3AqN5BM4hPf2V6daBV+BTTn48dsIU+o6ykjAURggkkUZgJAQMNRcEK3ISbUPTSysm/ePys/jslR9aGozkvygYnUbkITQr9135+taUvho79gfNqiMlNQADuXlP3jHAADhQ9nzTpAsilEJgjJOG1PfHU88+WBx76mejc3YFM1rQv3/6pqzFe0O0lwy6qSG3gwCgLCObSv8i6LTIG/KMH6hraZtcQZJSayLE1PgLg4HeP/mupW9vBbS+aWS6/vGZI1kHCxCzulYiR3oDBAIACEhFx0Ld87vzmxf/dCSjOjFzd9axD5U9T6O148OFlGUMouqmh1vaxxZPjbuMAKA7YLwTXt7/6oNWhLMEJ+taTsCCAbFjIzeIBAWkYtJCuZKOFq98+UO4dKmDfft65bMXbywm44ly1RMEA+EYEpZjgDzLaKJWUvI3t2aXnxyR2iTwvoOgTk+3FMI9MbPJulYiwCwjkqusVtP9VS99P89JEFr7QOgdvO6xmoefep7XPVZT9o4RfYOBRdtCDKDGgtkIq2ulGG0Kznt0erq15kpSQiCRyoXpO/M98e/KX6eGhkhCDOiq8SP5zcs/WHPD32Qt+0w58ETALMCbBv8A47+Z6wbL8AlPoBnNk/oSHgfw+1nGibqWxi0kR1PstTi4lD7dftfSHRICBbB//Kr9sZX+i0ArNSCGboiDFT/evnXxPcvz+9uvxoXqV7i6vafdO59F7q0byQzMOgYkAYGoug4SzoAkx+F8dvHh6oHptzDjd+SYcAEcUUNQiJCEQVNWv90+9swFIyBmzV9mE9ZJDZzE8HPBgl4GAAfmLvQ5hzSVlfssIneXMMwrKLueyr687HqS0GQds6bCiXx28WHNI+S3Lv2wqXE+yzl08ChyCKYGnk1ahzH/KAFRp66YqKrWE1lh01U1JO2IayGjNbX+tvLynzOFvZbFL+a5vXPQdzeur9sUMLGgpVLXZ0cXHwGA3smrrslj+qE3iNtCHvA8p1WlLxX54KA1TXEoy226KqUxIABgqRGKNj+TW/E/tHAuz/nOsu/aCYiAlLfIuu+PZkcXH8EZBBLKkD4a25ZJO2Zcq0opy226HBSHLDlvYkZg7L7QkAVJjqbsK2WBe4OxKPvyHZLf+iYEktQXSQhn4N2F/a+CYa7putbyVTOSPYbILSNAHokQ3oAkjJuw6FgY/au7jroZcoQ7uwYCPMtp1Upaygf+jVEi6z0QP5xN2GT5gjdmiFnHbLSh6q3rTiQBxBuMhmlvAAjEMMWj7PndZa95X9X1LzAikRtRsItV3FqkAu7i3IU+AOjUFROB+nDqSxZABqSq618oe8376p7fnWXDoIJAH14IM1HCS5MLgDzvhFD2/F9bGyn+6+XCTJVP2ifLVW9IxG04hiEaqpX0QgN8RXfAOIfUP9H649Zk2D9YTVVrMuRV1z9b3Lz41yO5g4WZVjFht5XdlJIjgNgXSWbDDEkhAO568Md3XZtd+5pLHVxq9ftaOQm3T2IXrgiqYytk5Wq6Z/KWpWd1+vooPIxS+CskacRG0k9q/uoc+wbtx57a13NcfBDBbgMgCSCYR0m1GTNJRALMOHvdRx77GoDnAaA8OXMUNjLoJos4AGt1Qo4kEOGfJJB8uKlPHrghL+yaqi8fMU2yo5x78t8BVAAwODEzu0ZjkoBLVSTxXDBe4Q6req484wcGJ2YqyB8k7K0W8LFqGA1xHEjRolWVHO4/HvTxvfatT5/TPAKA5M6PxUAIchKx6ros4vZyYaYl+A+MNhsz3lb1XAAtGlE1usRyYfps3rI3leVGwss7hvFoGi9aJXjRpjU1fir5X+SzS2eBjRKkXJj5PYv8iW+JUALIJmzk2/VoEuBFQatKnTUQP0JYY/baKHueyq6nquvNJiCAx4ysKy33FW7MZ5fOSjDNI+AJSAJTFp6DdD5EQtiUu1B1vSm7nsqep01iAwHpRybqlGoB2sghBMJacbQ5egQPLTI1/rmXzP78os4hJ+GcQ+KdcJxB6Nz0i/NN458LLRLaVnjHMdkjmaZaEHXKilieritfygtyXJMdBxGanqOJ4REJxMHNNSzeDpdAi+GR1HOA26u9zbrBi4KoKl8qsvKM8cgvuw7ewxaxgyZbsAxr/5zN0Mx/v8vCVLv0IolyiMbRIkl+jUd+2TUBVFN9qV71XogwaRNfN+8VmtgxpCpcR0JPHNzixvuGRRkQr40dg7TFcptlKURYverd3OovCaBBsM6xZ86r1ufjhBl2uF3HhnktxYjbl+f3t39nDpVOI45+nEO1PL+/TcPtPuwSdrzL1qyS4kQwJX2es/97AYJxeAWCODOd1138R9YOrx/0PNku/pbgRcesrvyhzPwjPLL89PrcqQNX1m53ZbkdLnvuu12sLqRWx0I9SP+Z/QpvxgeXKgAalYBGwgcPHrg6mJ0lOFXX2q2AWgdUDXwFwncBLQM8AOKP8pZNvQgQzzIaqBeavr+l9e6N7mB73/TAzI1ZCwtw5nWtXS3kgmcBFtobHWXqO+qEXZUY9U0wVYPVdMvke85/Z1vftA5o1FEuzBzJctwbou25TEcJDe8rH6Y7cmuPNL5urKN8vu7h/e1ji6d27Si3Alo5/prfbXX8q7Ft16z32qTxcqTcKgtwSD7qtZueP+7d5k+K9144t1OvvU0wD6HRPMLUsad+duEZva3ppk/DsFLsibHIaBq+gCQBvjUNrM25gCRBRUYr9sQIYsW76c743/GtxXsvnNP8xpvPprN31Wr8feb49Exs888gzEXjaxE5JE2zw/tMBGDD95vG9XMz3FvW+HLn5sUlYKOV3unMy2bIrS9Xmv+tSeyd+sMm+WEIb5TjSodeRjAXVAXy/0Asgng0BnsIv175Pucu/sYvV/8Pzzp0tmaMZOUAAAAASUVORK5CYII=', 48: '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'}, 'rotate-right': {12: 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAABO0lEQVR4nF2QvS4EURhAz3fvzOz6CcnqECyL0iMgEQUrQuIJdEIjGh2NWkTnDbYikyxbodGIQqGS+EsUQqIzu7N37qcQgtOe5uQIv6jHg8NB5Cetog1jzvLTd7cAb9VSh6hiAHW14q4xrLhU3wUwOenSJjt4bfXKqBHBN+L+PUJZ847F6LmrJ7x86HapL6voZtBp1xFtMcnRUCmXM6vZR1YOZ+5jRtpVtnEoY2GbtRhQiAIrbipN5TU/91jVCpbXc1VFGlWuafplEu+N6G3AP7Zu0K0lyM8+Hv8RyVFvSWtFrR/2zQKoIt9Ol7B6Oh5UKlgBaMT9e6bVruJ0PngonDBypa4+MCOR7PskW4jKT1c/e9JacTcwrGSpvgOYSAqZ14NIkg0uXhL5nVGPB4eD0E8AuKY5y899DQf4BJUri1XQ/QEcAAAAAElFTkSuQmCC', 16: 'iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAACE0lEQVR4nG2SP2hTURTGv3PffTcvSVGhNClJ01dEhxYHQcE/S3elUIRmVnCzTgouQtJNsIMIDgbBySUtKhKKWybFxT8gOohQ8qepGNShSd57N+/d4xAT0tazncP5OIfv+xH+FTMEEQwA8NaJmG901rHBiFSLLn0PAIDLsCiPCABoXNQtz2TVUXkbBivSoiwAhBHvQGBDe9H95HKj5W/NFUyfv9FQ1HvuXrAn6KWclCm9GzYAfjf4hc6rnJ3TTV0jUNVOy6vBj/4zYgbh9ex03xKfbFuk/L1w1clMlejs+z4AcHVR6l7tmm1TiQiAoDDwzBNJBA4qdEel7ZRfD1bjy/VHzHXiKiTaCwKAYUbGEKIo4L5KkGNgYsRV19Ed1EAI1OWaiw2I4hdwsQgQwQQV97SKi4/aY2ZGFEsIy+9F6wJdzqiYSBnGWxCAKdDaGszQYdWrffY70XFlYR4SpwJt5n+zLsphHIT/18D++vbBuUCSWkFgfhLhIhhAG8wFiLF8iR+fsUd9AYKHd7yK+4A/nGTv1eyN0XIZFpdhDQW9zTl3+6nrjD45FEeHbzpevET5r3pAy4LyE93rzjHrof4T3ost1e9ydVHuA0BN0AtrUqb1btiEGQBAFp2zp2Uu+hW1tR9eiS813gCgQ8g5R+QtA6xIQTMAEBpugrGp98L1ZL65wwwiAo/MPAg5LJ0BgH2Qj+38BdkoC4o+w3IjAAAAAElFTkSuQmCC', 20: 'iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACzElEQVR4nI2Uy2ucZRTGf+f9vpnJJIZgsxBzm6lxpaR/QTF0FzEUFDoguBMvC1EkFmwXTmfVegHBjQb6F0SIkCmpuokpFd2IULDSRSV2qiC1CeYyznd7HxffTE2miXg2L5zLy3POc54DfaYlgn7fYTkSJmE9X3ggoY6zGll75Ymp4oDO+Ewn8UwC4Gg5s+vx327Jnr/d6tW0V6uzZcIfDUBgCDPDx1erZ52zc8Gwe5SCQdatCIBEZDt+y8e6VPh99ON4/P7F4mPhQueP9M0c0RLOjKyzUlksDAWvIpFspXckVjC74YU5NGPG6cJIOBU4/3409udLhcDNsOu9ZRo2LRFYjazTrCyURsKP6HjSlMXQJedt7u7mgda/nDiWErxnzr0RiCBKlJQGXSFq+3dDq5HtNSfGzayBRBTr8sD8xusAWuvNcBbu3XM2d3MzWqlsh2UsinwE5hAeoRAgMPdi8VgwFG9md0vtwbdVx/E0ZqdIc5bWA6sRR83KB8XHC2e5n1EquZI8UDbYoxwCGPYMBZOXlq12c1drs6GdWk8fJt4ytrOf41jCcGbIbWeZnH0LQOdK9Qd9/6SiK1MvS9i/LR2xR+T7s3+P3H8V9Fu9nucbCMAsfyWsG9BvBMjLTuTB2UM/ajTwPcQSrofMDLkcqq6RyJzZC1p76hG+WfeHSUXCuJCTYIbvIeuihL3mxHho4a3isBtKdvzl4vzGK7Cf/m5yl8Xkq8qzaaJb5fk7vyhXhB6ItNOsLOjatPT1cSVXjy/+tTw2+hCi5bHRZLX6qb6bVtSs/rRfuPn0u9sdNSufFUfC15CId30LT9OLGwDOMYNxujjkJgmMeDv9pPTcr29JuG6bfaJdrb5jgZ0PjxBtuuO3skQXB+Y3PqzXcRcayEB2AHodZw18+4vpyeKgP4N0MuuekcDRwux6LPf54Nzt1oPZHGX/97D1+/4B/VVdFq2gQRYAAAAASUVORK5CYII=', 24: 'iVBORw0KGgoAAAANSUhEUgAAABUAAAAVCAYAAACpF6WWAAADbklEQVR4nJ2VT2xUVRjFf+e77810gKJhK9gWNRgNmkg3/oWFiS6whhhG3YiJJCYuXECCO8ey1DTuTExw4Y4MGrUFDQmJEBLdQIh/ILBAISwNROm0M/Pm3fu5aKcMdcrC7+bl5d37vfNOzj33PBhS3iS4o2FrKz2OvEkYfO7fs2GAqhMBihNbJy33nV76o+6+UdJtmS4H2Wnp6nkg+o9k7CJK+F9Hto1KV+Y1DHBxbsvzlUp2OCXfmddMBIEAB6LTa7ubcToVNCqv/HkWoHti/NOsZm/GBZ/SasBibuKgVfk4mAwDL5xe6TdxbzkarebaREXgEKPTK/x9wx+obAwfkKBo+X4NAnZmxw5U7wszvVZyC1JKNGUc6XT5dYM68y0fGR2p8oSntD8LVo/RyfIlXt2Ol9URhaLr+7TCcHbs6VC1n1LyiFSk0t+u7r7WXGujet+P7SHoaOph7hhAtSYrur7PuIgLiNInloEkiz3equ6+1vRz5H0nuCNvYH6OHCAlTZopoOUB4Esj0zSpNfvgU3mmZ5HoFfHr2tT1r35vPlbR5KVitY0keu258ZnK/eFA8XeMfZaAYximPAPIZC+GmkhdJzM+8wYGl+IwewKYeIbSCaYQbGlSEGLpMbluZMtN2wii1023qlR/0zTpXuZfWLSXK+t5JKXoyTPh8rziKjupVZu6djlblmIUA+TztBcX1gKTlphuqv/xD3Burb4MQGieBLhG50fWrQfaa70Ay0fyGHZsYG4vwEVc06QMIDlXiE5e1abQ6273Bmc4hoBhuvYZR29gfAQSaXDdAEpPp8q2Y7lIifc0TWLrDhsGuMK2SdA0SRqivzcwB3WOj531UxNenpxI3eMTewH881U+XU6mfjq1v9v88Pw3m7cDOHeAjceRwFPiUIrgyZNlfFmeGH9d79JTfSmBVq46UXVid27sjaySXaityy8sfjv+gsD7H8tUJ3qToKnrP3dmxw4un/0RCzpa/DDxmkr/IpP/QipuL1hlYwh6MqB3gtibkhNqhhXlhrs0v0ujOrEzN3EwG0gpCqco/RZ4C9eGSj+lEsTkqWynQyOvXp/xBqbppQ0bmqfF7JbnrJodTsl3rZWnGGfKxfLDdXtunB0E/A/oIDBAcfKhHXjapXQn+d10OZed1ktXz6/uv2f9n3/UYP0LhpHZ8Qoa6skAAAAASUVORK5CYII=', 28: 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAEMElEQVR4nKVWTWhcVRg9576f+Ukb00Kp1jYZ0qKgFQupi6JQghBLTVsFGVDswp0tdiG4VGPAv4VLpRtB20XRQVRicaGRNAjaRQoGo4iaNmkWsQSNtpPMvDf33uNiZtJJOmkrnuW73/3O99373XMesA4kUGMI11tfiRtDKIGrvpUQqIRAANsmUAkBCQfATpXui+/vrOxJvd8ti7sAgCHmaczUr1dzP7D/5xQASiUExSKcBDb2AsBq5pXkRTh91tNVy/KEIZ414D2MeT1agFLBSb/R4PS1Zb276cnZv5t7k7OFNwV0Z0x4fHVrYwjZD1sZKQzEGZ40Gfb6ikACjFoJBNUACTA5wiW6KIvno8cvfZ18UXgv7gqOwwu2rAGurTwZKRwNczwFB1orxDmDWtVd9h7fk5yuN6CdhtgXZYPuWtUjiokk8SmBc3E2GEgq3mYi0nodZGvyykj3o3EuGLWpbBwxtB7z9Hg5KJdLLC6UVx/llg2uM18UzBvy2ioPxjmDZNl7AMzEpHV6jM0JWBzt7exI/FQQcRsJ4x0mQ5pDPDA91ywCW/bXO14YF4v1i1w6s2NbvDmYhLDZWXgSoQQ1CQzO7Q9IKF+xJ+KNZrt3knO6kib2IA9Mz2miLxJAFuHYP27ZP25RhJdgACC8I3iJhl3eAeSNY00BxJe74sTZX8IQPUHGsHrNPZc7MvuhJhBxL2o3TJpg8BpQ3Vt4J7vRvJiWfSrJtIZkYmNszQ+GBLTk3IPZiAUCSJfcXLYTH2kIBn2wbZKThJ8/vbVjE3EMERFvMPGqgScBJygJyiEAhHQPmDgEBNDyW/bPVBuPzd/QMqE6yZWlytnuQ6iYh5OqFwBSokgfZWhsVZe+uzBzPqyfE7c2K5D8JQGsX+j42vwrJACQG7w8CmC0bVADt9Sam2HVZK3BOYyjvx82BABRVyDUJQCml4C0MK5bEdRHtX2XTRgAsAp+9KmgmkDqEY31ZPFT/axvqxOAGoJpt2YEMB8Ek7WaZrykOB/sqP6DpzkMjwu3IddDMATEYfh2BRmM7Q948PfEUO8HecNa1bsww7eWStvv5l7UNNEXtdvY9AsOw48NIax8s2tn8/Jb0V4qACOPyatLOrL5qZlZYH2pWP6k0BPlccbkzUO27N7ODM6+KsE0R7yt2LlUNqqL3R/e4ZW4dvVjPvHntdbKFj6/d+OmOC3K4PXQ4E4ERFrxFzODMzsbj1ErBK0kyyOFo3GWp+gbcp03qFX8nKTzXpw2AGjUC3FflDM70opHEBAI4V1Fz8SHZ0oowTQ7bGs45U8LA9kOngxaDScEYBrhXpBtGE6ecFVdrCU6ljs885WGYDh8XQHWtczFD3q6OrbxBQpHg/9omasueS1BKwkAaKIvwuJfe1zqd1vfMH2D+Tg2Uz8t5iZ3F+um3y75TfF/flta8S9VPEoaPPiPkgAAAABJRU5ErkJggg==', 32: 'iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAAFcUlEQVR4nJ1WTWxcVxX+zrn3vTeexE6cktKorsdUhUpIFKjEBiocqxJFpoQG5JQlokBV/haIDaqqiVVRCYkdPxKLhCXpWKhV4gRahCZGVSUkVISQoiJZbaa09MdO7NhkZt57956PxXicwRknab/d1T3nfufc8wvcBCSEzWnPOvQGMsrmtCchQ++b8GRP39+QrAEngggsBQDg4uR4kfmJ2LEDAOCcXk4Z3hR5Yw1Ysm2dY4iDBosg9M/DLSIExyEyD7vcuHvf2JgdM2IOhvtV5DaX9uRiARi4qiqvmPH3CfwpmV3e2P6N46AIWL5QO2qU17IvXvzHdYRbFhEAwrmPPAaHp1wmNQSg7BqMCOhdAxCowieZAh6IOS8i2tN+tnWy/15+dupX6W3uu/lqWA3AJ2QY2Vu/OVS9fTI74av6dXaIorDcOcl8dSuMcYvQ9dRD2xAj8zTVTKqCcjM2ulfz72fVSj0dc98rrsRAoUgSPyWDZDgOwUMTWbHmz6Vj7nC+HgpAkmxUpWzHd0E5S9rLZvpvAFC1uwT6OQhmkz364XzTCMCyqrq8be9kidxRBJoK1MiCKQYIt4LdPVN7Ntvvj3XXQp6mmhkZoPJTn3d/KUfeXh0W843TH/vQSJL/gKJPwuAsMqSJ+KIkRSAqgJEllT3CPllnsfaNypj7bX4lFi6RRETWWdrXkodbTQBgHR6HAaxsBfEgBCtgPyuLxanPayIvWGBqBAS95Bkk7NWOwFbP3TOmMTwTOzRVUVWUeZdHq0daS2x8PMXchVIEAfM7kgyQvsEEvgJBMki2E4rz004A7onh0XRMD4XcymSP+qLNn1WPXFxiA6kcu1D0M/c61CGYg+WLU79O97sfxYKyCxkBwONwr2BV8CgC6Zyk5dX4XiVNfs46FHMohxIBYHPay8xSKD4z9Xh6wD2RX4pdACkAG5TrHSSVGNWLwNaeq+2n4f6yQ0n2KPJNW5QjyxvknBNZsCFcPawssWc6N6xjyCpSua6VEEAqKDbjcre0tz0AVDOddOB4iAgAvDi+REJwfmFoJ+qjnyzZw63f5c/XXk1H3XjoRIbIa3pOWFEnJXBh31f/c8kDQAwcT6uC2DUiEhblLRGQjV3iNgTZI62/30yGgNyweb8fkFAsDO/NAIA5mAjoAcBR1mJBkCJwAnV2Z+9Lb/DADohg91gPQAGgbfZGCFhT6Y0rUh4QAXF47pa/9FahJHT8aGtdFK8kI8KybRTgy5f/dPc+HF/gbkN1N7AOJeF201Ocn+4VqcgpeBGLLNK9enCkHX8s8zAsILllMkJlHiaCuFujkK3WBrx0795yPX9VE7kjBprzYNnmF0aOts4PtLahj2zF28kMwtUzE3dWDySfxhX3F5ld3hicrwCgIiAaUHngX5sx8kk3IkqjkfB+RJ/rnJ58sN/aWIdnE54NODbg2IRv1uFFQJlB6JyefDBLk78BeiaP4c8rz987um1Q38NtK/vj6XTt2Wz82niKQBTgGW/uFzK7vDLUw3P3HAyIP4TyJwpxZWFFttelRQf3ZV967Z8ktJ/Fwwfwuj+bjrqZfD0UIuLTvapl294D+YdIedkTrSAUpdwlis9CMJtU9fbiv2ZGhsq4T4sr8Y8t8Y989K/LpcxfK5mhKwYbEyPlqD+ZfJAVY0RQtu3UJe1869BD717dGcObLFG1b8LpUy6TKQSgzA1mDP17EqIq20tU6LJlhqez2ddP7HxrO2l2EoqAJIR1qJ9tnVyP7pOxw2+XJV+EYNU59WlFk7SiiXPqIVgtS74Yu/Ydb+6+bPb1E1u1eB3ZUA//z9udS22zth+FmyjL3iKcJHoZaXxTZlrru+m8b2yv+vzgq/4g/gfR6P0uAAky/AAAAABJRU5ErkJggg==', 40: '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', 48: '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'}})
 ICON_NAMES.update({"Refresh Games":"rotate-right","Steam Login":"user","Re-scan":"rotate-right"})
@@ -570,7 +577,13 @@ class RoundButton(tk.Canvas):
         if "text" in kw:
             self.caption=kw["text"].strip()
         if "state" in kw:
-            self.disabled=kw["state"]=="disabled"
+            disabled=kw["state"]=="disabled"
+            if disabled!=self.disabled:
+                if getattr(self,"motion",None): self.after_cancel(self.motion)
+                self.motion=None
+                self.hover=self.down=False
+                self.step=0
+            self.disabled=disabled
         if "bg" in kw:
             self.primary=kw["bg"]==GOLD
         self.symbol=kw.get("image",self.symbol)
@@ -876,7 +889,7 @@ class Tray:
 
 class CardBridge:
     """Private stdio channel to the app's WebView2 window. Only badge results cross it."""
-    def __init__(self,sid,group):
+    def __init__(self,sid,group,status_only=False):
         if not re.fullmatch("[0-9]{17}",sid):
             raise OSError("Set a 17-digit Steam ID first.")
         folder=Path(__file__).resolve().parent/"SteamView"
@@ -886,7 +899,8 @@ class CardBridge:
         self.inbox=queue.Queue()
         self.closed=False
         self.deadline=time.monotonic()+60
-        self.proc=subprocess.Popen([str(host),sid],cwd=str(folder),stdin=subprocess.PIPE,
+        args=[str(host),sid]+(["--status"] if status_only else [])
+        self.proc=subprocess.Popen(args,cwd=str(folder),stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW,
             text=True,encoding="utf-8",errors="strict")
         group.attach(self.proc)
@@ -968,34 +982,29 @@ def save_key(sid,key):
     temp.replace(path)
 
 
+def style_checkboxes(root):
+    # The indicator follows selection only. Hover and focus affect the caption.
+    style=ttk.Style(root)
+    style.theme_use("clam")
+    style.element_create("Queue.indicator","image",root.symbols["unchecked",False],
+                         ("selected",root.symbols["checked",False]))
+    style.layout("Queue.TCheckbutton",[
+        ("Checkbutton.padding",{"sticky":"nswe","children":[
+            ("Queue.indicator",{"side":"left","sticky":""}),
+            ("Checkbutton.label",{"side":"left","sticky":"w"})]})])
+    style.configure("Queue.TCheckbutton",background=BLACK,foreground=WHITE,
+                    font=(FONT,font_px(10),"bold"),padding=px(4))
+    style.map("Queue.TCheckbutton",background=[("",BLACK)],
+              foreground=[("disabled","#898989"),("pressed",GOLD),("active",GOLD),
+                          ("focus",GOLD),("selected",WHITE)])
+
+
 def checkbox(parent,text,variable,command=None):
-    icons=parent._root().symbols
-    # Keep native keyboard/disabled behavior. Paint the icon separately so Tk
-    # never applies its disabled checkerboard pattern to the image.
-    size=icons["unchecked",False].width()
-    from tkinter import font
-    face=font.Font(root=parent,family=FONT,size=font_px(10),weight="bold")
-    space=max(face.measure(" "),1)
-    prefix=" "*((size+px(8)+space-1)//space)
-    box=tk.Checkbutton(parent,text=prefix+text,variable=variable,command=command,
-        indicatoron=False,bg=BLACK,fg=WHITE,activebackground=BLACK,
-        activeforeground=GOLD,selectcolor=BLACK,disabledforeground="#898989",
-        font=face,relief="flat",offrelief="flat",overrelief="flat",
-        borderwidth=0,highlightthickness=1,highlightbackground=BLACK,highlightcolor=GOLD,
-        padx=px(3),pady=max(px(3),(size-face.metrics("linespace"))//2+px(3)),cursor="hand2",takefocus=True)
-    box.face=face
-    mark=tk.Label(box,bg=BLACK,bd=0,highlightthickness=0,cursor="hand2")
-    mark.place(x=px(4),rely=.5,anchor="w")
-    def paint(*args):
-        mark.config(image=icons["checked" if variable.get() else "unchecked",False])
-    paint()
-    trace=variable.trace_add("write",paint)
-    box.bind("<Destroy>",lambda e:variable.trace_remove("write",trace))
-    mark.bind("<Button-1>",lambda e:box.invoke())
-    return box
+    return ttk.Checkbutton(parent,style="Queue.TCheckbutton",text="  "+text,
+                           variable=variable,command=command,cursor="hand2",takefocus=True)
 
 
-def rounded_entry(parent,value,width,icon=None):
+def rounded_entry(parent,value,width,icon=None,hint=None):
     from tkinter import font
     face=SURFACE
     f=font.Font(root=parent,family=FONT,size=font_px(11))
@@ -1020,6 +1029,22 @@ def rounded_entry(parent,value,width,icon=None):
     box.bind("<Button-1>",lambda e:field.focus_set())
     field.bind("<FocusIn>",draw)
     field.bind("<FocusOut>",draw)
+    if hint:
+        # Keep the hint out of the value used for filtering, copying and pasting.
+        field.value=tk.StringVar(field,value=field.get())
+        field.configure(textvariable=field.value)
+        tip=tk.Label(box,text=hint,bg=face,fg=MUTED,font=(FONT,font_px(10)),
+                     cursor="xterm",bd=0,padx=0,pady=0,anchor="w")
+        def update_hint(*args):
+            if field.value.get() or field.focus_get()==field:
+                tip.place_forget()
+            else:
+                tip.place(x=left,rely=.5,anchor="w",relwidth=1,width=-left-pad)
+        tip.bind("<Button-1>",lambda e:field.focus_set())
+        field.bind("<FocusIn>",update_hint,add="+")
+        field.bind("<FocusOut>",update_hint,add="+")
+        field.value.trace_add("write",update_hint)
+        update_hint()
     return field
 
 
@@ -1045,6 +1070,7 @@ class QueueScroll(tk.Canvas):
         if self.last-self.first>=1 or self.tree.winfo_height()<2:
             self.place_forget()
             return
+        if self.winfo_manager(): return  # Relative placement follows the tree size.
         y=0
         while y<self.tree.winfo_height() and self.tree.identify_region(px(16),y) in ("heading","separator"):
             y+=1
@@ -1104,7 +1130,21 @@ class Stats(tk.Canvas):
         super().__init__(parent,bg=BLACK,bd=0,highlightthickness=0,height=px(68))
         self.pack(fill="x",pady=(px(16),px(14)))
         self.cells=[]
-        self.bind("<Configure>",lambda e:self.draw())
+        self.bind("<Configure>",self.layout)
+
+    def layout(self,event):
+        if not self.cells: return
+        if getattr(self,"painted_height",None)!=event.height:
+            return self.draw()
+        # Only move existing items on width changes. No bitmap or font allocation.
+        w=event.width
+        self.coords(self.right_cap,w,0)
+        self.coords(self.middle,px(14),0,w-px(14),event.height)
+        self.coords(self.fill_band,px(14),1,w-px(14),event.height-1)
+        for i,start in enumerate(self.starts):
+            x=int(start*w)
+            self.move("cell"+str(i),x-self.offsets[i],0)
+            self.offsets[i]=x
 
     def update_cells(self,cells):
         if self.cells!=cells:
@@ -1115,22 +1155,59 @@ class Stats(tk.Canvas):
         w,h=self.winfo_width(),self.winfo_height()
         if w<100 or not self.cells: return
         self.delete("all")
-        self.bg=rounded_image(self._root(),w,h,px(14),"#0B0B0B","#111111")
+        self.painted_height=h
+        radius=px(14)
+        self.bg=rounded_image(self._root(),2*radius,h,radius,"#0B0B0B","#111111")
         self.create_image(0,0,image=self.bg,anchor="nw")
-        starts=[0,.205,.365,.49,.60,.715,.84] if len(self.cells)==7 else [0,.24,.425,.55,.69,.83]
-        for i,((icon,caption,value),start) in enumerate(zip(self.cells,starts)):
+        self.right_cap=self.create_image(w,0,image=self.bg,anchor="ne")
+        self.middle=self.create_rectangle(radius,0,w-radius,h,fill="#111111",outline="")
+        self.fill_band=self.create_rectangle(radius,1,w-radius,h-1,fill="#0B0B0B",outline="")
+        self.offsets=[]
+        self.starts=[0,.205,.365,.49,.60,.715,.84] if len(self.cells)==7 else [0,.24,.425,.55,.69,.83]
+        for i,((icon,caption,value),start) in enumerate(zip(self.cells,self.starts)):
             x=int(start*w)
+            self.offsets.append(x)
+            tag="cell"+str(i)
             x+=px(13)
-            self.create_image(x,px(21),anchor="w",image=self._root().symbols[icon,False])
-            self.create_text(x+px(22),px(21),anchor="w",text=title_words(caption),fill=MUTED,font=(FONT,font_px(9),"bold"))
+            self.create_image(x,px(21),tags=tag,anchor="w",image=self._root().symbols[icon,False])
+            self.create_text(x+px(22),px(21),tags=tag,anchor="w",text=title_words(caption),fill=MUTED,font=(FONT,font_px(9),"bold"))
             face=(("Segoe UI Symbol" if os.name=="nt" else "DejaVu Sans"),font_px(18),"bold") if value=="∞" else (FONT,font_px(11),"bold")
-            item=self.create_text(x,px(46),anchor="w",text=value,fill=GOLD if i==len(self.cells)-1 else WHITE,font=face)
+            item=self.create_text(x,px(46),tags=tag,anchor="w",text=value,fill=GOLD if i==len(self.cells)-1 else WHITE,font=face)
             if i==len(self.cells)-1: self.last=item
 
     def eta(self,text):
         if self.cells and self.cells[-1][-1]!=text:
             self.cells[-1]=(*self.cells[-1][:2],text)
             if hasattr(self,"last"): self.itemconfigure(self.last,text=text)
+
+
+def on_window_resize(win,callback):
+    # A toplevel bind tag also receives every child Configure event. Filter
+    # those in Tcl before Tkinter constructs and dispatches Python Events.
+    cmd=win.register(callback)
+    win.tk.call("bind",win._w,"<Configure>",f'+if {{"%W" eq "{win._w}"}} {{{cmd} %w %h}}')
+
+
+def layout_queue(root,outer):
+    x,y=px(24),px(20)
+    pending=None
+    last=None
+    def layout():
+        nonlocal pending
+        pending=None
+        w,h=last
+        outer.place(x=x,y=y,width=max(1,w-2*x),height=max(1,h-2*y))
+    def resize(w,h):
+        nonlocal last,pending
+        size=int(w),int(h)
+        if size==last or min(size)<2: return
+        first=last is None
+        last=size
+        if first: layout()
+        elif pending is None:
+            pending=root.after(16,layout)
+    on_window_resize(root,resize)
+    resize(root.winfo_width(),root.winfo_height())
 
 
 class WindowPositions:
@@ -1186,13 +1263,14 @@ class WindowPositions:
                 y=max(top,min(y,bottom-h-px(42)))
             win.geometry(f"+{x}+{y}")
         pending=None
-        def remember(event):
+        def remember(w,h):
             nonlocal pending
-            if event.widget!=win or win.state()!="normal" or not win.winfo_ismapped(): return
+            if win.state()!="normal" or not win.winfo_ismapped(): return
             pos=re.fullmatch(r"\d+x\d+\+(-?\d+)\+(-?\d+)",win.geometry())
             if not pos: return
             x,y=map(int,pos.groups())
             if x<=-30000 or y<=-30000: return
+            if self.positions.get(key)==[x,y]: return
             self.positions[key]=[x,y]
             if pending is not None: win.after_cancel(pending)
             pending=win.after(300,self.flush)
@@ -1200,7 +1278,7 @@ class WindowPositions:
             if event.widget==win:
                 if pending is not None: win.after_cancel(pending)
                 self.flush()
-        win.bind("<Configure>",remember,add="+")
+        on_window_resize(win,remember)
         win.bind("<Destroy>",finish,add="+")
 
 
@@ -1208,7 +1286,7 @@ def dark_title(win):
     if os.name!="nt": return
     try:
         hwnd=ctypes.c_void_p(int(str(win.wm_frame()),0))
-        for attr,color in ((20,1),(33,2),(34,0xFFFFFFFE if getattr(win,"borderless",False) else 0x181818),(35,0),(36,0xF5F5F5)):
+        for attr,color in ((20,1),(33,2),(34,0xFFFFFFFE),(35,0),(36,0xF5F5F5)):
             ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd,attr,ctypes.byref(ctypes.c_uint32(color)),4)
     except (OSError,ValueError,AttributeError,tk.TclError):
         pass
@@ -1217,6 +1295,7 @@ def dark_title(win):
 def window_header(win,header,close,main=False):
     """Use the app header as the caption while retaining native window management."""
     win.caption=header
+    win.configure(bd=0,relief="flat",highlightthickness=0,bg=BLACK)
     def hwnd():
         return ctypes.c_void_p(int(str(win.wm_frame()),0))
     def frame(event=None):
@@ -1229,12 +1308,21 @@ def window_header(win,header,close,main=False):
         flat=getattr(win,"borderless",False)
         mask=0x00C00000 | (0x00040000 if flat else 0)
         ex=u.GetWindowLongW(handle,-20)
-        edges=0x00020301 if flat else 0  # static, client, window and modal edges
+        edges=0x00020301  # static, client, window and modal edges
         if style & mask or ex & edges:
             if style & mask: u.SetWindowLongW(handle,-16,style & ~mask)
             if ex & edges: u.SetWindowLongW(handle,-20,ex & ~edges)
             u.SetWindowPos(handle,None,0,0,0,0,0x37)
         dark_title(win)
+        try:
+            root=win._root()
+            if not hasattr(root,"frame_lib"):
+                path=Path(__file__).resolve().parent
+                if (path/"WindowsHost").is_dir(): path=path/"WindowsHost"
+                root.frame_lib=ctypes.WinDLL(str(path/"QueueFrame.dll"))
+            root.frame_lib.StyleFrame(handle,0 if sys.getwindowsversion().build>=22000 else px(10))
+        except (OSError,AttributeError):
+            pass
     win.bind("<Map>",frame,add="+")
     def maximize():
         if os.name=="nt":
@@ -1315,7 +1403,12 @@ def window_header(win,header,close,main=False):
         for seq in ("<Return>","<space>"): c.bind(seq,activate)
         c.bind("<ButtonRelease-1>",click)
         if name=="maximize":
-            win.bind("<Configure>",lambda e:draw() if e.widget==win else None,add="+")
+            def sync_state(w,h):
+                state=win.state()
+                if state!=getattr(c,"window_state",None):
+                    c.window_state=state
+                    draw()
+            on_window_resize(win,sync_state)
         draw()
         return c
     control("close",close)
@@ -1332,7 +1425,15 @@ def window_header(win,header,close,main=False):
         for d in (4,9,14):
             grip.create_line(px(d),px(16),px(16),px(d),fill="#554426",width=px(1),tags="grip")
         def begin_size(e):
-            if win.state()=="normal":
+            if win.state()!="normal": return
+            if os.name=="nt":
+                # HTBOTTOMRIGHT uses the system sizing loop and Tk's minsize.
+                u=ctypes.windll.user32
+                u.ReleaseCapture()
+                pos=(e.x_root&65535)|((e.y_root&65535)<<16)
+                u.PostMessageW(hwnd(),0xA1,17,pos)
+                return "break"
+            else:
                 grip.start=(e.x_root,e.y_root,win.winfo_width(),win.winfo_height())
         def resize(e):
             if getattr(grip,"start",None) and win.state()=="normal":
@@ -1340,7 +1441,7 @@ def window_header(win,header,close,main=False):
                 mw,mh=win.minsize()
                 win.geometry(f"{max(mw,w+e.x_root-x)}x{max(mh,h+e.y_root-y)}")
         grip.bind("<ButtonPress-1>",begin_size)
-        grip.bind("<B1-Motion>",resize)
+        if os.name!="nt": grip.bind("<B1-Motion>",resize)
         grip.bind("<ButtonRelease-1>",lambda e:setattr(grip,"start",None))
         grip.bind("<Enter>",lambda e:grip.itemconfigure("grip",fill=GOLD))
         grip.bind("<Leave>",lambda e:grip.itemconfigure("grip",fill="#554426"))
@@ -1484,6 +1585,7 @@ class App:
         self.positions=WindowPositions()
         self.positions.track(root,"main",*size)
         setup_icons(root)
+        style_checkboxes(root)
         self.group=WorkerGroup()
         self.exiting=self.confirming=False
         self.tray = None
@@ -1511,7 +1613,7 @@ class App:
         self.controls = []
         self.tabs = {}
         outer = tk.Frame(root,bg=BLACK)
-        outer.pack(fill="both",expand=True,padx=px(24),pady=px(20))
+        layout_queue(root,outer)
         head = bar(outer)
         tk.Label(head,image=root.art[min(root.art,key=lambda n:abs(n-px(40)))],bg=BLACK,bd=0).pack(side="left",padx=(0,px(10)))
         label(head,"Steam",21,WHITE,True).config(font=(TITLE_FONT,font_px(21),"bold"))
@@ -1534,16 +1636,28 @@ class App:
         for view in VIEWS:
             self.tabs[view] = button(tabs,view,lambda v=view:self.show(v))
         tools=bar(outer,pady=(0,px(10)))
-        self.controls.append(button(tools,"Steam Login",self.login))
-        self.login_label=label(tools,"  Not Checked",10,MUTED,True)
+        account=tk.Frame(outer,bg=BLACK)
+        self.controls.append(button(account,"Steam Login",self.login,side="right"))
+        self.login_label=label(account,"  Not Checked",10,MUTED,True,"right")
+        self.login_label.pack_configure(padx=(0,px(6)))
         self.controls.append(button(tools,"Refresh Games",self.refresh_games,side="right"))
         self.beta_toggle=checkbox(tools,"Exclude Betas",self.hide_beta,self.toggle_beta)
         self.beta_toggle.pack(side="right",padx=px(10))
-        label(tools,"   Search by name, ID, <30m or >=2h",9,MUTED)
-        searchbox=tk.Frame(tabs,bg=BLACK)
-        searchbox.pack(side="right",padx=px(3))
-        self.search=rounded_entry(searchbox,"",18,"magnifying-glass")
+        searchbox=tk.Frame(tools,bg=BLACK)
+        searchbox.pack(side="left",padx=px(3))
+        self.search=rounded_entry(searchbox,"",34,"magnifying-glass","Search by name, ID, <30m or >=2h")
         self.search.bind("<KeyRelease>",lambda e:self.refresh())
+        # Keep the button and status together when large counts fill the tab row.
+        def fit_account(event=None):
+            needed=sum(tab.winfo_reqwidth()+6 for tab in self.tabs.values())
+            row=tabs if needed+account.winfo_reqwidth()+px(6)<=tabs.winfo_width() else tools
+            if getattr(account,"row",None)!=row:
+                account.pack_forget()
+                account.pack(in_=row,side="right" if row==tabs else "left")
+                account.row=row
+        self.fit_account=fit_account
+        tabs.bind("<Configure>",fit_account)
+        account.bind("<Configure>",fit_account)
         bottom = tk.Frame(outer,bg=BLACK)
         bottom.pack(side="bottom",fill="x")
         row = bar(bottom,pady=px(12))
@@ -1564,7 +1678,6 @@ class App:
         self.overall.config(width=32,anchor="e",font=(digits,font_px(10),"bold"))
         self.status = label(statusrow,"Ready  •  Import games.txt or fetch your Steam library.",12,WHITE,True)
         style = ttk.Style(root)
-        style.theme_use("clam")
         style.configure("Treeview",background=BLACK,fieldbackground=BLACK,foreground=WHITE,
                         borderwidth=0,rowheight=px(35),font=(FONT,font_px(10)))
         style.map("Treeview",background=[("selected","#513808")],foreground=[("selected",GOLD)])
@@ -1590,9 +1703,6 @@ class App:
         self.update_link=foot.update_link
         self.release_cache=None
         self.release_check=None
-        self.tray_button=button(foot,"Close to tray",self.to_tray)
-        self.tray_button.pack_configure(padx=(px(24),px(3)))
-        button(foot,"Quit",self.close)
         table = tk.Frame(outer,bg=BLACK)
         table.pack(fill="both",expand=True)
         self.tree = ttk.Treeview(table,columns=("Game","AppID","Minutes","Beta","Status"),show="headings")
@@ -1619,17 +1729,11 @@ class App:
             except (OSError,AttributeError,ctypes.ArgumentError):
                 self.status.config(text="System tray unavailable. Closing the window will exit.")
         self.card_timer=root.after(500,self.card_tick)
-        if not self.tray:
-            self.tray_button.config(state="disabled")
         root.bind_all("<Control-q>",lambda event:self.close())
+        self.login_probe=None
+        self.login_retry=None
+        root.after_idle(self.check_saved_login)
         root.after_idle(self.check_release)
-
-    def to_tray(self):
-        if self.exiting: return
-        if self.tray and self.tray.update(force=True):
-            self.r.withdraw()
-        else:
-            self.status.config(text="System tray unavailable. The window will stay open.")
 
     def hide_or_close(self):
         if self.exiting:
@@ -1691,16 +1795,95 @@ class App:
         self.tree.yview_moveto(0)
 
     def batch_changed(self):
-        if self.after_batch.get() and not self.jobs and self.running:
-            self.stop()
+        if self.running and not self.jobs and self.after_batch.get():
+            return self.finish_batch_stop()
+        if self.running:
+            self.total=self.before_batch+self.batch_size+(0 if self.after_batch.get() else len(self.todo))
+        self.update_limit()
+
+    def finish_batch_stop(self):
+        if self.next is not None:
+            self.r.after_cancel(self.next)
+            self.next=None
+        self.total=self.processed
+        if self.total: self.display_progress(0)
+        self.finish("Batch finished. Remaining games stay queued.")
+
+    def run_limit(self):
+        if self.running and not (self.farming or self.card_scan):
+            return f"{self.total:,}"
+        limit=self.cfg["limit"]
+        if self.after_batch.get() and self.cfg["low"]:
+            width=32 if self.selected_only.get() else self.cfg["parallel"]
+            limit=min(width,limit or width)
+        return f"{limit:,}" if limit else "∞"
+
+    def update_limit(self):
+        cells=self.summary.cells
+        if len(cells)==7:
+            self.summary.update_cells(cells[:5]+[(*cells[5][:2],self.run_limit()),cells[6]])
 
     def start_clock(self):
         self.started=time.monotonic()
         self.elapsed.config(text="Run 0s")
-        self.after_batch.set(False)
+
+    def check_saved_login(self,retry=False):
+        sid=self.cfg.get("steamid","")
+        if (self.exiting or self.bridge or self.login_probe or self.running
+                or not re.fullmatch("[0-9]{17}",sid)):
+            return
+        if not (HOME/"SteamView"/sid).is_dir():
+            self.login_state("Sign In Needed",GOLD)
+            return
+        self.login_state("Checking…",GOLD)
+        try:
+            probe=CardBridge(sid,self.group,status_only=True)
+            self.login_probe=probe
+            probe.send("auth")
+            probe.retry=retry
+            probe.deadline=time.monotonic()+45
+        except OSError:
+            self.stop_login_probe()
+            self.login_state("Unavailable")
+
+    def stop_login_probe(self):
+        if self.login_retry is not None:
+            self.r.after_cancel(self.login_retry)
+            self.login_retry=None
+            self.login_state("Not Checked")
+        probe,self.login_probe=self.login_probe,None
+        if probe:
+            # WebView2 may take several seconds to flush its profile.
+            threading.Thread(target=probe.close,daemon=True).start()
+            self.login_state("Not Checked")
+
+    def poll_login_probe(self):
+        probe=self.login_probe
+        if not probe: return
+        while True:
+            try: msg=probe.inbox.get_nowait()
+            except queue.Empty:
+                if time.monotonic()<probe.deadline: return
+                msg={}
+            kind=msg.get("type")
+            if kind!="ready": break
+        self.stop_login_probe()
+        if kind=="authenticated":
+            self.login_state("Signed In","#86D9AD")
+        elif kind=="login":
+            self.login_state("Wrong Account" if msg.get("wrong") else "Sign In Needed",GOLD)
+        elif not probe.retry:
+            self.login_state("Retrying…",GOLD)
+            def retry_check():
+                self.login_retry=None
+                self.check_saved_login(True)
+            self.login_retry=self.r.after(3500,retry_check)
+        else:
+            self.login_state("Check Failed" if kind else "Timed Out",GOLD)
 
     def login_state(self,text,color=MUTED):
         self.login_label.config(text="  "+text,fg=color)
+        self.r.after_idle(self.fit_account)
 
     def login(self):
         if self.running or self.loading: return
@@ -1784,6 +1967,7 @@ class App:
             count=len(rows) if self.view==v else len(group)
             self.tabs[v].configure(image=self.r.symbols[ICON_NAMES[v],v==self.view],text=f" {v}  {count}",bg=GOLD if v==self.view else PANEL,
                                    fg=BLACK if v==self.view else WHITE)
+        self.fit_account()
         for index,(name,a,mins,beta,state) in enumerate(rows):
             self.tree.insert("","end",iid=a,values=(name,a,"—" if mins is None else mins,beta,state),tags=(state,"stripe") if index%2 else (state,))
         self.tree.selection_set([a for a in old if self.tree.exists(a)])
@@ -1799,7 +1983,7 @@ class App:
             cells.extend([("stopwatch","Per game",timer),("clock","Gap",duration(c["gap"])),
                           ("layer-group","At once",str(self.width if self.running and hasattr(self,"width") else c["parallel"])),
                           ("list-ul","Order","Shuffled" if c["shuffle"] else "In order"),
-                          ("gauge-high","Run Limit",str(c["limit"] or "∞")),
+                          ("gauge-high","Run Limit",self.run_limit()),
                           ("hourglass-half","Queue ETA",self.estimate)])
         self.summary.update_cells(cells)
         busy = self.running or self.loading
@@ -1815,7 +1999,9 @@ class App:
             self.card_actions.pack_forget()
             self.queue_actions.pack(side="left")
         self.beta_toggle.config(state="disabled" if busy else "normal")
-        self.batch_check.config(state="normal" if self.running and not cards and c["low"] and not self.stopping else "disabled")
+        if not c["low"]: self.after_batch.set(False)
+        enabled=not (cards or self.loading or self.stopping or self.card_scan or self.farming) and c["low"]
+        self.batch_check.config(state="normal" if enabled else "disabled",cursor="hand2" if enabled else "arrow")
         for w in self.controls:
             w.config(state="disabled" if busy or (cards and w.caption not in ("Fetch games","Import TXT","Steam Login","Refresh Games")) else "normal")
         self.sync_run_button()
@@ -2172,7 +2358,7 @@ class App:
         label(bar(win,pady=(px(6),0)),"Use a trusted DLL. Changing accounts clears the current library and queue.",9,MUTED)
         section("Queue timing","clock")
         row=bar(win)
-        for k,title in [("low","Min seconds"),("high","Max seconds"),("gap","Gap (sec)"),("parallel","At once (1–32)"),("limit","Run limit")]:
+        for k,title in [("low","Min seconds"),("high","Max seconds"),("gap","Gap (sec)"),("parallel","At once (1–32)"),("limit","Run Limit (games)")]:
             field(row,k,title,10)
         label(bar(win,pady=(px(6),0)),"Set either timer to 0 to run one batch until Stop. Run limit 0 means no game limit.",9,MUTED)
         section("Preferences","gear")
@@ -2264,6 +2450,7 @@ class App:
         return self.save()
 
     def disconnect_cards(self):
+        self.stop_login_probe()
         if self.bridge:
             self.bridge.close()
             self.bridge=None
@@ -2280,6 +2467,7 @@ class App:
         if not self.cfg["steamid"]:
             messagebox.showinfo("Steam ID","Save your 17-digit Steam ID in Settings before fetching cards.")
             return self.settings()
+        self.stop_login_probe()
         if login: self.disconnect_cards()
         self.all_pages=all_pages
         self.badge_page=1
@@ -2437,6 +2625,7 @@ class App:
             return self.get()
         if not self.library_ready():
             return
+        self.stop_login_probe()
         reconnect=self.bridge is None
         if reconnect:
             try:
@@ -2448,6 +2637,7 @@ class App:
             self.status.config(text="All remaining games are excluded.")
             return
         self.start_clock()
+        self.after_batch.set(False)
         self.farming=self.running=True
         self.stopping=False
         self.card_errors={}
@@ -2508,6 +2698,7 @@ class App:
     def card_tick(self):
         if self.exiting: return
         try:
+            self.poll_login_probe()
             while self.bridge and not self.bridge.inbox.empty():
                 self.card_event(self.bridge.inbox.get_nowait())
             now=time.monotonic()
@@ -2646,6 +2837,7 @@ class App:
         enabled=cards or self.running or self.selected_only.get() or bool(self.queue_size)
         blocked=self.loading or self.stopping or self.exiting or not enabled
         self.mode.config(state="disabled" if cards or self.running or self.loading else "normal")
+        if self.after_batch.get(): self.update_limit()
         self.startbtn.light_symbol=self.r.symbols[ICON_NAMES[action],False]
         self.startbtn.config(text="Stopping…" if self.stopping else action,
                              image=self.r.symbols[ICON_NAMES[action],True],
@@ -2727,7 +2919,7 @@ class App:
         self.running = True
         self.stopping = False
         self.failures = 0
-        self.total = len(self.todo)
+        self.total = min(self.width,len(self.todo)) if self.after_batch.get() or not self.cfg["low"] else len(self.todo)
         self.processed = 0
         self.halt = ""
         self.disconnect_cards()
@@ -2767,8 +2959,10 @@ class App:
             raise
 
     def launch(self):
-        if self.exiting: return
+        if self.exiting or not self.running or self.stopping: return
         self.next = None
+        if self.processed and self.after_batch.get():
+            return self.finish_batch_stop()
         batch,self.todo = self.todo[:self.width],self.todo[self.width:]
         self.future-=max(self.durations[a] for a in batch)
         self.batch_seconds=max(self.durations[a] for a in batch)
@@ -2857,7 +3051,8 @@ class App:
             if not self.stopping:
                 left = "Connecting…" if self.began is None else f"{duration(self.seconds-int(now-self.began))} left"
                 if not self.seconds and self.began is not None: left="Until Stop"
-                self.status.config(text=f"{len(self.jobs)} active   •   {left}   •   {d['games'][self.active][0][:55]}")
+                mode="Stopping After Batch" if self.after_batch.get() else d["games"][self.active][0][:55]
+                self.status.config(text=f"{len(self.jobs)} active   •   {left}   •   {mode}")
             self.r.after(125,self.poll)
             return
         self.active = None
@@ -2866,7 +3061,7 @@ class App:
         if not self.batch_seconds:
             return self.finish(self.halt or "Infinite batch ended. Check failed games for details.")
         if self.after_batch.get() and self.todo and not self.halt:
-            return self.finish("Batch finished. Remaining games stay queued.")
+            return self.finish_batch_stop()
         if self.halt or not self.todo:
             return self.finish(self.halt or "Run finished. Check Completed and Failed for results.")
         self.future-=self.cfg["gap"]
@@ -2891,7 +3086,7 @@ class App:
         if self.started is not None:
             self.elapsed.config(text="Run "+duration(time.monotonic()-self.started))
             self.started=None
-        self.after_batch.set(False)
+        # Keep the user’s selection when the timer or the last worker finishes.
         self.estimate="Idle"
         self.running = self.stopping = False
         self.status.config(text=text)

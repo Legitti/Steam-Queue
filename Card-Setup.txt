@@ -1,4 +1,4 @@
-Steam Queue v1.3.2 • In-app Steam sign-in
+Steam Queue v1.3.3-BETA.7 • In-app Steam sign-in
 
 Requirements
 Windows 10 or 11 x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime.
@@ -7,9 +7,12 @@ If necessary, get the Evergreen Runtime from Microsoft at
 https://developer.microsoft.com/microsoft-edge/webview2/
 The old Card Helper extension is no longer used and can be removed.
 
-1. Quit the old Steam Queue from its tray menu. Check for the v1.3.2 badge.
+1. Quit the old Steam Queue from its tray menu. Check for the v1.3.3-BETA.7 badge.
 2. Open the new EXE. Save your 17-digit Steam ID in Settings and review your Steamworks DLL.
    Use the same account in the Steam desktop client and Steam Queue.
+   On startup, Steam Queue checks the saved Steam Community session in the background.
+   If you see Sign In Needed or Wrong Account, choose Steam Login. Check Failed or Timed Out means
+   the session could not be verified. Check your connection and WebView2 runtime.
 3. Choose Fetch games, then Steam QR sign-in under Trading cards. For a full scan, check
    Scan all badge pages first. By default the app checks page 1 only.
 4. Scan the QR code on Steam's official page with Steam Mobile. Verify the device and

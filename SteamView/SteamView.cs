@@ -20,7 +20,7 @@ sealed class SteamView : Form {
     const string Community = "https://steamcommunity.com";
     string[] parts;
     string target, suffix;
-    bool login, closing, busy;
+    bool login, closing, busy, statusOnly;
     ulong navigation;
     CoreWebView2 core;
     static readonly string reader = LoadReader();
@@ -29,13 +29,25 @@ sealed class SteamView : Form {
         using(var input=new StreamReader(stream)) return input.ReadToEnd();
     }
     [STAThread] static void Main(string[] args) {
-        if(args.Length!=1 || !Regex.IsMatch(args[0],@"^[0-9]{17}$")) return;
+        bool probe=args.Length==2 && args[1]=="--status";
+        if((args.Length!=1 && !probe) || !Regex.IsMatch(args[0],@"^[0-9]{17}$")) return;
         Console.SetOut(new StreamWriter(Console.OpenStandardOutput(),new UTF8Encoding(false)){AutoFlush=true});
         Console.SetIn(new StreamReader(Console.OpenStandardInput(),Encoding.UTF8));
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new SteamView(args[0]));
+        var form=new SteamView(args[0]);
+        // A never-shown form can leave WebView2 without a parent HWND.
+        // Use the normal Shown lifecycle without taking focus or showing UI.
+        if(probe) {
+            form.statusOnly=true;
+            form.ShowInTaskbar=false;
+            form.StartPosition=FormStartPosition.Manual;
+            form.Location=new Point(-30000,-30000);
+            form.Opacity=0;
+        }
+        Application.Run(form);
     }
+    protected override bool ShowWithoutActivation { get { return statusOnly; } }
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern bool ReleaseCapture();
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -191,10 +203,12 @@ sealed class SteamView : Form {
     }
     void Dispatch(string input) {
         if(closing || busy) return;
+        if(statusOnly && input!="auth") { Fail("Expected a status check."); return; }
         parts=ParseCommand(input);
         if(parts==null) { Fail("Invalid card request."); return; }
         suffix=parts[0]=="check"?"/gamecards/"+parts[1]:"/badges";
         target=Community+"/profiles/"+sid+suffix+"/?l=english"+(parts[0]=="page"?"&p="+parts[1]:"");
+        if(input=="auth") target=Community+"/my/?l=english";
         busy=true;
         if(input=="login") ShowLogin(false);
         else NavigateTarget();
@@ -208,6 +222,11 @@ sealed class SteamView : Form {
         try { core.Navigate(target); } catch { Fail("Cannot open Steam Community."); }
     }
     void ShowLogin(bool wrong) {
+        if(statusOnly) {
+            busy=false;
+            Send(new {type="login",wrong});
+            return;
+        }
         login=true;
         Controls["cover"].BringToFront();
         Controls["cover"].Text="Loading Steam QR code…";
@@ -267,17 +286,32 @@ sealed class SteamView : Form {
             if(uri.GetLeftPart(UriPartial.Authority)!=Community || uri.AbsolutePath.StartsWith("/login")) {
                 ShowLogin(false); return;
             }
+            if(parts[0]=="auth"){
+                // Only trust the signed-in viewer, never the displayed profile.
+                // Steam can redirect /my/ to either a vanity or numeric URL.
+                for(int attempt=0;attempt<6;attempt++){
+                    string resultId=await core.ExecuteScriptAsync(
+                        "String(window.g_steamID || (window.g_AccountID ? 'a'+window.g_AccountID : ''))");
+                    if(closing || navigation!=e.NavigationId) return;
+                    string account=json.Deserialize<string>(resultId) ?? "";
+                    uint local;
+                    if(account.StartsWith("a") && uint.TryParse(account.Substring(1),out local) && local!=0)
+                        account=(76561197960265728UL+local).ToString();
+                    if(Regex.IsMatch(account,@"^[0-9]{17}$")){
+                        if(account!=sid){ ShowLogin(true); return; }
+                        busy=false;
+                        Hide();
+                        Send(new {type="authenticated"});
+                        return;
+                    }
+                    await Task.Delay(350);
+                    if(closing || navigation!=e.NavigationId) return;
+                }
+                ShowLogin(false);
+                return;
+            }
             if(!Regex.IsMatch(uri.AbsolutePath.TrimEnd('/'),@"^/(profiles/"+sid+@"|id/[^/]+)"+suffix+"$")) {
                 Fail("Unexpected Steam page. Retry the scan."); return;
-            }
-            if(parts[0]=="auth"){
-                string account=await core.ExecuteScriptAsync("String(window.g_steamID||'')");
-                if(closing || navigation!=e.NavigationId) return;
-                if(account!=json.Serialize(sid)){ ShowLogin(account.Length>2); return; }
-                busy=false;
-                Hide();
-                Send(new {type="authenticated"});
-                return;
             }
             string id=parts[0]=="check"?parts[1]:"";
             var values=new object[]{sid,parts[0]=="page"?int.Parse(parts[1]):1,id,id==""?0:long.Parse(parts[2])};

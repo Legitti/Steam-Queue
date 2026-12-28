@@ -1,10 +1,16 @@
-# Steam Queue v1.3.2
+# Steam Queue
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
 **Latest stable release · [v1.3.2 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.3.2)**
 
 [**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.2/downloads/SteamQueue-1.3.2.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.2/downloads/SteamQueue-1.3.2-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.2/downloads/SteamQueue-1.3.2-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.3.2/downloads/SHA256SUMS.txt)
+
+**[Try v1.3.3-BETA.7](https://github.com/Legitti/Steam-Queue/releases/tag/v1.3.3-BETA.7)** · [Beta EXE](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.3-BETA.7/downloads/SteamQueue-1.3.3-BETA.7.exe) · [Beta preview](SteamQueue-1.3.3-BETA.7-preview.png)
+
+The beta fixes the `GetWindowSubclass` startup error, reduces redraws during resizing and checks your saved Steam Community login at launch. **Stop After Batch** stays checked across timed runs. The footer no longer has tray or quit buttons. Use **X** to follow your tray setting and **Ctrl+Q** to exit.
+
+The source on `main` tracks this beta. The guide and screenshots below describe [stable v1.3.2](https://github.com/Legitti/Steam-Queue/tree/v1.3.2).
 
 ![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.2)
 
