@@ -2,16 +2,16 @@ Unicode true
 Target amd64-unicode
 ManifestDPIAware true
 Name "Steam Queue"
-VIProductVersion "1.1.0.0"
+VIProductVersion "1.2.1.0"
 VIAddVersionKey /LANG=1033 "ProductName" "Steam Queue"
-VIAddVersionKey /LANG=1033 "FileDescription" "Steam Queue by Legitti"
+VIAddVersionKey /LANG=1033 "FileDescription" "Steam Queue"
 VIAddVersionKey /LANG=1033 "CompanyName" "Legitti"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Legitti"
 VIAddVersionKey /LANG=1033 "Comments" "https://github.com/Legitti/Steam-Queue"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.1"
-VIAddVersionKey /LANG=1033 "ProductVersion" "1.1"
+VIAddVersionKey /LANG=1033 "FileVersion" "1.2.1"
+VIAddVersionKey /LANG=1033 "ProductVersion" "1.2.1"
 Icon "SteamQueue.ico"
-OutFile "SteamQueue-1.1.exe"
+OutFile "SteamQueue-1.2.1.exe"
 RequestExecutionLevel user
 SilentInstall silent
 AutoCloseWindow true
