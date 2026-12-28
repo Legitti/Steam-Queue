@@ -1,4 +1,4 @@
-Steam Queue v1.3.4 • In-app Steam sign-in
+Steam Queue v1.3.6 • In-app Steam sign-in
 
 Requirements
 Windows 10 or 11 x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime.
@@ -7,24 +7,26 @@ If necessary, get the Evergreen Runtime from Microsoft at
 https://developer.microsoft.com/microsoft-edge/webview2/
 The old Card Helper extension is no longer used and can be removed.
 
-1. Quit the old Steam Queue from its tray menu. Check for the v1.3.4 badge.
+1. Quit the old Steam Queue from its tray menu. Check for the v1.3.6 badge.
 2. Open the new EXE. Save your 17-digit Steam ID in Settings and review your Steamworks DLL.
    Use the same account in the Steam desktop client and Steam Queue.
    On startup, Steam Queue checks the saved Steam Community session in the background.
    If you see Sign In Needed or Wrong Account, choose Steam Login. Check Failed or Timed Out means
    the session could not be verified. Check your connection and WebView2 runtime.
-3. Choose Fetch games, then Steam QR sign-in under Trading cards. For a full scan, check
+3. Open Settings > Steam Library and choose Steam QR Sign-in under Trading cards. For a full scan, check
    Scan all badge pages first. By default the app checks page 1 only.
 4. Scan the QR code on Steam's official page with Steam Mobile. Verify the device and
    location in Steam Mobile before approving. The scan continues automatically.
    Keep Remember me enabled if Steam offers it on your personal computer.
    Use Steam Login on the main screen to check sign-in without scanning.
 5. The Steam view hides once the scan succeeds. Review Cards and press Start.
-   Fetch cards uses the existing in-app session and prompts for sign-in if needed.
-   No Web API key is required for cards. Fetch library still uses the Steam Web API.
-6. After restarting, select Cards and click Re-scan. This checks the saved Steam
+   Scan cards uses the existing in-app session and prompts for sign-in if needed.
+   No Web API key is required for cards. For games and playtime, open Settings > Steam Library
+   and enter your Steam Web API key. Scan Games and Refresh Games reuse the saved key.
+   Change Key or Forget Key lets you manage it without displaying the saved value.
+6. After restarting, select Cards and click Rescan. This checks the saved Steam
    sign-in first and repeats the last successful scan's page selection. To change
-   that selection, use Fetch games > Fetch cards. Older scans default to page 1.
+   that selection, use Settings > Steam Library > Scan Cards. Older scans default to page 1.
    Steam can expire or revoke a sign-in. Approve a new QR sign-in if prompted.
    Failed or interrupted scans keep the previous list.
 7. Resume rechecks each saved game before running it. Stop ends the run.

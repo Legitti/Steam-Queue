@@ -26,7 +26,7 @@ static void corners(HWND window,int radius) {
 }
 /* Use USER32 directly. Some Windows COMCTL32 versions do not export
    the subclass helpers by name. Each Tk wrapper owns its own procedure. */
-typedef struct { WNDPROC previous; int radius; } Frame;
+typedef struct { WNDPROC previous; int radius; BOOL sizing; } Frame;
 static const WCHAR key[]=L"Legitti.SteamQueue.Frame";
 static LRESULT CALLBACK frame_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     Frame *frame=(Frame *)GetPropW(w,key);
@@ -39,8 +39,28 @@ static LRESULT CALLBACK frame_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         if (IsWindow(w)) paint_frame(w);
         return result;
     }
+    case WM_SIZING:
+        // A region built for the old size clips newly exposed pixels.
+        // On legacy Windows remove it once and restore it after the drag.
+        if (!frame->sizing) {
+            frame->sizing=TRUE;
+            if (frame->radius) SetWindowRgn(w,NULL,FALSE);
+        }
+        break;
     case WM_SIZE:
-        if (wp!=SIZE_MINIMIZED) corners(w,frame->radius);
+        if (!frame->sizing && wp!=SIZE_MINIMIZED) corners(w,frame->radius);
+        break;
+    case WM_EXITSIZEMOVE:
+        if (frame->sizing) {
+            frame->sizing=FALSE;
+            int radius=frame->radius;
+            LRESULT result=CallWindowProcW(previous,w,msg,wp,lp);
+            if (IsWindow(w)) {
+                corners(w,radius);
+                RedrawWindow(w,NULL,NULL,RDW_INVALIDATE|RDW_FRAME|RDW_ALLCHILDREN);
+            }
+            return result;
+        }
         break;
     case WM_NCDESTROY:
         SetWindowLongPtrW(w,GWLP_WNDPROC,(LONG_PTR)previous);

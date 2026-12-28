@@ -178,7 +178,7 @@ sealed class SteamView : Form {
                 Text="Steam Queue • "+new Uri(e.Uri).GetLeftPart(UriPartial.Authority);
             };
             core.NavigationCompleted+=Loaded;
-            core.ProcessFailed+=(o,e)=>{if(!closing) BeginInvoke(new Action(()=>Fail("Steam view stopped. Reopen Fetch cards.")));};
+            core.ProcessFailed+=(o,e)=>{if(!closing) BeginInvoke(new Action(()=>Fail("Steam view stopped. Reopen Scan cards.")));};
             Send(new {type="ready"});
             var pipe=new Thread(ReadCommands) {IsBackground=true};
             pipe.Start();

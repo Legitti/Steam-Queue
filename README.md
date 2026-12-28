@@ -2,20 +2,24 @@
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
-**Latest stable release · [v1.3.4 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.3.4)**
+**Latest stable release · [v1.3.6 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.3.6)**
 
-[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.4/downloads/SteamQueue-1.3.4.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.4/downloads/SteamQueue-1.3.4-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.4/downloads/SteamQueue-1.3.4-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.3.4/downloads/SHA256SUMS.txt)
+[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.6/downloads/SteamQueue-1.3.6.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.6/downloads/SteamQueue-1.3.6-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.6/downloads/SteamQueue-1.3.6-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.3.6/downloads/SHA256SUMS.txt)
 
-![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.4)
+![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.6)
 
-## New in v1.3.4
+## New in v1.3.6
 
-- **Windows startup** — Fixed the `GetWindowSubclass` error in `QueueFrame.dll`. Quit any older copy from the tray before starting v1.3.4.
-- **Window controls** — Resize from the lower-right corner with fewer redraws. The window keeps dark rounded edges. The footer now contains updates and credits. Use **X** to follow your tray setting or **Ctrl+Q** to exit.
-- **Queue controls** — **Stop After Batch** stays checked across timed runs until you uncheck it. **Run Limit** shows the effective game count during a run. Selected checkboxes stay gold on hover.
-- **Steam Login** — The app checks your saved Steam Community session at startup and retries a failed check once. If prompted, use **Steam Login** to sign in again.
-- **Search** — Find games by name, ID or time using the examples inside the search field.
-- **Updates** — Steam Queue checks GitHub for stable releases at startup. Open **Updates & Patch Notes** to review changes and download an EXE. The app verifies the download against the release’s SHA-256 checksums before you choose when to restart.
+### Queue and library
+- Import Queue now sits beside Export Queue. Use Scan Games to load games and playtime.
+- Settings → Steam Library brings together the Web API key and card scan controls. Saved keys stay hidden. Change Key opens a blank field.
+
+### Cards
+- Rescan takes the place of Refresh Games on the Cards tab. For 24 hours after a scan, you can see how long ago it ran.
+
+### Window and updates
+- The queue follows the window edges during resizing. Dark buttons have black borders.
+- The redesigned update window keeps the installed version, status and patch notes together.
 
 ![Steam Queue update window](SteamQueue-updates.png)
 
@@ -23,7 +27,7 @@ A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam ga
 
 1. Save the unsigned EXE in a permanent folder. It includes Python and unpacks a temporary runtime when launched. Alternatively, run `python SteamQueue.py` with 64-bit Python 3.9 or later and Tkinter.
 2. Open Steam and sign in. In **Settings**, review the detected Steamworks DLL or select one from a trusted local installation. The app loads native code from this file.
-3. **Import TXT** accepts one AppID per line, optionally followed by `# Game name`. To fetch your library instead, set your 17-digit Steam ID in **Settings**, click **Fetch games**, and enter your [Steam Web API key](https://steamcommunity.com/dev/apikey). On Windows, **Remember key** is enabled by default and stores the key encrypted for your Windows user with DPAPI. Uncheck it before fetching to prevent saving. **Forget key** deletes the saved copy for this Steam ID.
+3. **Import Queue** beside **Export Queue** accepts one AppID per line, optionally followed by `# Game name`. To scan your Steam library, choose **Scan Games**. Enter your 17-digit Steam ID and [Steam Web API key](https://steamcommunity.com/dev/apikey) in **Settings → Steam Library**, then choose **Scan Library**. Windows saves the key using DPAPI by default. Uncheck **Remember key** for session-only use. Choose **Forget Key**, then **Save Settings** to delete it.
 4. Choose **Unplayed** and **Queue visible**, then press **Start** to run the queue with your configured concurrency. To run just the highlighted games, select rows with Ctrl or Shift, check **Selected only (32 max)**, and press **Start**. Both modes respect the run limit and optional shuffle.
 5. The same button switches to **Stop** while running. Stopping leaves interrupted games in the queue.
 
@@ -33,7 +37,7 @@ Steam Queue attempts to report games as running without launching the games them
 
 ## Library and queue
 
-- **Refresh Games** updates the library and playtime using your saved Web API key. If needed, enter the key and choose **Fetch Library**. Card scanning is separate.
+- **Refresh Games** updates the library and playtime using your saved Web API key. If needed, enter the key and choose **Scan Library**. Card scanning is separate.
 - Click a column heading to sort, then click again to reverse. Sorting affects the view. **Queue Visible** adds new games in the displayed order.
 - Search for a name, AppID, or playtime. Try `0m`, `<30m`, `>=2h`, or `minutes=90`. In Cards, time searches use library playtime when available.
 - **Exclude Betas** hides titles containing Beta, Playtest, or Public Test Server and skips them in timed and card runs. The filter uses the title and can miss unmarked test builds or match unrelated names. Excluded games stay saved.
@@ -45,10 +49,10 @@ Steam Queue attempts to report games as running without launching the games them
 
 1. Install the [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if needed. Use Windows x64 with .NET Framework 4.8. Remove the old Card Helper extension.
 2. Save your 17-digit Steam ID in **Settings**. Choose **Steam Login** to check the embedded session. If prompted, use Steam Mobile to scan the QR code. Check the Steam domain, device and location before approving. The status shows the last check for the embedded account, independently of the Steam desktop client.
-3. Choose **Cards → Re-scan**. For a full scan, choose **Fetch Games**, enable **Scan all badge pages**, then choose **Fetch Cards**. The first scan defaults to page one. Re-scan remembers the most recent successful scope and time for each account.
+3. Choose **Cards → Rescan**. For a full scan, choose **Settings → Steam Library**, enable **Scan all badge pages**, then choose **Scan Cards**. The first scan defaults to page one. Rescan remembers the most recent successful scope and time for each account.
 4. **Start** or **Resume** checks the saved games and rechecks about every two minutes. A verified zero removes the game. Steam controls eligibility and timing. A game can run indefinitely if the count stays unchanged.
 
-WebView2 keeps a local profile per Steam ID. Steam can require fresh approval. To clear a profile, use **Fetch Games → Steam QR Sign-in → Clear Login**. See [card setup](Card-Setup.txt). Card scans use Steam Community without an API key. Native Windows QR sign-in, session persistence and live card awards have not been verified. Tests used simulated Steam responses and Wine.
+WebView2 keeps a local profile per Steam ID. Steam can require fresh approval. To clear a profile, use **Settings → Steam Library → Steam QR Sign-in → Clear Login**. See [card setup](Card-Setup.txt). Card scans use Steam Community without an API key. Native Windows QR sign-in, session persistence and live card awards have not been verified. Tests used simulated Steam responses and Wine.
 
 ## Settings
 

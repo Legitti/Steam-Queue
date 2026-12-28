@@ -6,7 +6,7 @@ import urllib.error
 import tkinter as tk
 from tkinter import ttk, filedialog
 
-VERSION="v1.3.4"
+VERSION="v1.3.6"
 FONT = "Segoe UI" if os.name=="nt" else "DejaVu Sans"
 
 TITLE_FONT=FONT
@@ -303,36 +303,40 @@ def label(parent, text, size=10, color=WHITE, bold=False, side="left"):
 
 # Font Awesome Free 6.7.2 by Fonticons, Inc. — https://fontawesome.com/
 # CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — recolored and rasterized.
-ICON_NAMES = {'Import TXT': 'file-import', 'Fetch games': 'cloud-arrow-down', 'Settings': 'gear', 'Queue': 'list-ul', 'Unplayed': 'clock', 'All games': 'gamepad', 'Completed': 'circle-check', 'Failed': 'triangle-exclamation', 'Queue selected': 'plus', 'Queue visible': 'layer-group', 'Remove selected': 'minus', 'Clear queue': 'trash-can', 'Export queue': 'file-export', 'Start queue': 'play', 'Stop': 'stop', 'Auto-detect': 'magnifying-glass', 'Browse': 'folder-open', 'Save settings': 'floppy-disk', 'Fetch library': 'cloud-arrow-down', 'Search': 'magnifying-glass'}
+ICON_NAMES = {'Import queue': 'file-import', 'Scan games': 'cloud-arrow-down', 'Settings': 'gear', 'Queue': 'list-ul', 'Unplayed': 'clock', 'All games': 'gamepad', 'Completed': 'circle-check', 'Failed': 'triangle-exclamation', 'Queue selected': 'plus', 'Queue visible': 'layer-group', 'Remove selected': 'minus', 'Clear queue': 'trash-can', 'Export queue': 'file-export', 'Start queue': 'play', 'Stop': 'stop', 'Auto-detect': 'magnifying-glass', 'Browse': 'folder-open', 'Save settings': 'floppy-disk', 'Scan library': 'cloud-arrow-down', 'Search': 'magnifying-glass'}
 ICON_NAMES["Start"] = "play"
 ICON_NAMES["Cards"]="layer-group"
 ICON_NAMES["Steam QR sign-in"]="user"
-ICON_NAMES["Fetch cards"]="cloud-arrow-down"
-ICON_NAMES["Re-scan"]="magnifying-glass"
+ICON_NAMES["Scan cards"]="cloud-arrow-down"
+ICON_NAMES["Rescan"]="magnifying-glass"
 ICON_NAMES["Resume"]="play"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
 REPO="Legitti/Steam-Queue"
 RELEASES="https://github.com/"+REPO+"/releases"
-LOCAL_NOTES="""## Startup and footer
-Fixed the QueueFrame.dll startup error on Windows.
-Removed Close to Tray and Quit from the footer. Use the title-bar X to follow your tray setting, or Ctrl+Q to exit.
-## Window and login
-Resize the queue with fewer redraws and dark rounded window edges.
-Steam Login retries a failed startup check and verifies the saved account on Steam Community.
-## Checkboxes
-Selected checkmarks stay gold when you hover over the box or its label.
-## Window and search
-Resize from the lower-right corner using native Windows controls.
-Search sits below the tabs with examples inside the field. Steam Login is beside the tabs.
-## Steam Login
-Steam Queue checks your saved Steam Community session at startup. Choose Steam Login if you need to sign in again.
-## Queue controls
-Stop After Batch stays checked across timed runs until you uncheck it.
-Run Limit shows the game count for this run. Set it to 0 for no cap.
+LOCAL_NOTES="""## Queue
+Import Queue now sits beside Export Queue. Use Scan Games for your library and Rescan on the Cards tab.
+## Steam Library
+Manage your Steam Web API key and card scans in Settings. Scan Games and Refresh Games use your saved key automatically.
+## Window resizing
+The queue follows the window edges without a fixed delay. Releasing the resize grip refreshes the entire window.
+## Cards
+Rescan replaces Refresh Games on the Cards tab. The last scan shows how long ago it ran and disappears after 24 hours.
 ## Updates
-Check Again returns to its normal color after the check finishes."""
+Check your installed version and update status together. Long patch notes scroll independently of the controls.
+## Appearance
+Dark buttons have black borders and keep their gold keyboard focus highlight."""
+
+
+def scan_age(stamp,now):
+    if type(stamp) not in (int,float) or not 0<stamp<=now: return ""
+    age=now-stamp
+    if age>86400: return ""
+    if age<60: return "just now"
+    count,unit=(int(age//60),"minute") if age<3600 else (int(age//3600),"hour")
+    return f"{count} {unit}{'s' if count!=1 else ''} ago"
+
 
 def version_key(tag):
     m=re.fullmatch(r"v(\d{1,5})\.(\d{1,5})\.(\d{1,5})(?:-BETA(?:[.-](\d{1,5}))?)?",tag,re.I)
@@ -472,9 +476,10 @@ EXTRA_ICONS.update({'xmark': {12: 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9A
 ICON_NAMES.update({"Stop and quit":"power-off","Keep running":"play","OK":"circle-check",
     "Cancel":"xmark","Copy":"copy","Stay open":"xmark","Continue":"circle-check",
     "Change account":"user","Include games":"plus","Use library":"circle-check"})
+ICON_NAMES.update({"General":"gear","Steam Library":"cloud-arrow-down","Change key":"rotate-right","Undo":"rotate-right"})
 ICON_NAMES["Forget key"]="trash-can"
 EXTRA_ICONS.update({'gauge-high': {12: 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAABWklEQVR4nD3Qz0qUYRTA4d857+v3fU01qUStakbXpUh0FZKtKiPoFqJNkAltmoTaRBdh1LJx2aJtQZCCQZswF+YibTAHv3/vOe16LuERd1QEqzZ6d0OUh0HlOkAyPqVkr/PFn+vuqACcvO8PivNhhSiUv5qXCF5cyh5xlKhH7SC/ubsq1Ub/djYd3lYHditmvkyQUzSepNC6HdtC1tXZ+sjuRDdfIQqO3W9KLhcXwnx9kP5Weyez+WT+jULxkT3WiY5eqfebFyp0i3NhHsDxp8VksRwi3+v9dm2iI1ejAyjg/Eag+ZM+Jk/vBPmcat8miDgg5bC3mU/FOcypRva1WNpZACiHvc28G+YIQnnYbkWDNUp7Y8mTBs76h5mLx2PQ4B0rLWmQoEGeC0A17D/LTusTBKpjOwTIz+g0DvXYBvmNnVX5Hz6cuRcyf2At1wA08oVWX8XFH+vu6D+Pg54dHMfSBwAAAABJRU5ErkJggg==', 16: 'iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAACM0lEQVR4nF3SP2sUURQF8HPve/Nn15AoCRbKOotWivgF7CwUTFzByBaGYG0lSipLWzVg4SfQRLIKhk3M9xACNiK7iSJIEshu2Jk38969FmENeqpTnOrwIwDQDgy1EfKPFy7aCfNYVWcN0SUAENFvbGmrHITXtfs738dbGpfRp+ZifArLxvAMROEK6ROAOOUMAILqXlngab3Ve6sdGAIA180exGfsCgpB5RSckJqiaoxKpfpUvAsQ1CuoRigPw0LS6q/SaLOZWcYXTmjCDfW6tcjiSV5zw9CJLBkF3fCVrkHxMIopDZUMI9A1ZmApSnlKnaolZKp6TktFYrnN03a+KuVNOtd7xBY+eJWoZiYdsERFN+slNc6gAFIGSoErFEyoiCnkVdGIES8mZ+2yPwiwEcHl0mebcKN02itzf7Uc+A/CEAB5NGWiUOn6ZOvXHsf0rNwPG1b0SuW0Z2NuMAAQxiFmBUWWauLkN1ifF5vZvWjazqhoXhrh8ZK9k90ooWac2m1raF4UFETXh/vV5XSu/5UIN3Ekag21Y7bbUUJNX8oug2kDhuCc+sqrZyZA5MXp9o8D7cBQoPcQkA/whVMPQyDiLifAyyqXgY2JARUAIOI7AEBtBLK4BQYAlSgmrnIZxKSvTgBMmRUZCXyAZ0NWvH4GALY0K0G9NbBcZ+SHYaHe6q+ekOs2F+MUy8byjDoFJceXjXvwshdyeZLc3Xn3l9z/yKF6WwXnj3/GTxBt+aN/kf8BeX0zhpS64YcAAAAASUVORK5CYII=', 20: 'iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAADb0lEQVR4nG1UTYuWZRS+rnM/z/28X2NRQg7NzDuVtJioTWREgdkiyUhtLDe58gdMRf2FNhFErWrjKhEsZgJ1hBYN4SI/+lgELjTFd1QMsRbO+3U/932f0+JVMemsDodznXMuONdF3Ak7Csf9yAAQT3YXSR5QxTZT2wwAFN5yDmdU7XD5Rm/5QQzvL2x8+8RzzYfwuQNegwBIADwnm2oDCgAGZMVaHsb3q7ev/XEXy7tJf2V+Z6ON75yXTt1XAEhSMKU6fwwAhXefaTYxNVQd53O0QezbYnPxyg92FG5y0ercQnJyrnDSCiMdgNCqJVNhkK823urNAcD4WHe9mnKzUCD0cyorKRQ2zFlfaOxaP1+YQcIJflW1pRX7epu07UnSrTguz1RNmRkfnz8Cg1Udma03dM2A666SA7HWWHVcK/ftazNsZzw+v6eo+H2MlgFs1NSF9kbn79gZXHBOulIQECCNNY6HMtPZhJCS/qMZMINVDboQbK8o7CBIUwXKhjxcZP5etwYXCyfdWJuFYQ4gUko4MbXv8s3xKH9UNIVOICAI0gg7yPGx+Ru+5JY6mdLsmm/KHDIQajMShEGLBmU81Jdaof1b3Rxe8S2Zroe5Z+SsLygx2Q0B7RF6wlSX/PTmrTHYEZRQEGqw2rfIeqS/tPf0TtfN/rt+SzEdRvnwxVH7aVFdoicM9qjg/rg8opoJSDE1q7x4lGRZyqcAYJQPkcxg5DMA4Nw96IPUrvtSZkM0rZqUOtgJZvuk3N07HVeffLms7FQYmFWerKNeNfLxe9RIO8uCBgDeT4aUJSXVtu5b9o7f3fuZgJUOF2LQ9dKTIZp6L7MAwIKmsHNi4CGYkYCFaArCxBM54RJ39Ma21m3Y0QXPnZdvauIl8QQ46SVgMCMzD9EMEo53f6o67pXQ1wTCOQFA3E5WPN/c9eelyfdvfSox/QrDpqwAFLmakqIe5FP+zd6rBIDx6tyCc3JOwFasNRnoqoqMSXuW8OWEApbKQrohmBGWSy+F0gZ5qNsae9fP3xPtaHn+9aLD5aJkO/RVDWZVKY6NifptbAhRM0FWHZEcrR/7aV9z8ep9or0zLKzMPOta5RdOsAMEcm1IOvGbQuCcJ2CAGn5Mg/jBf2zk/4xtfLK7WJDvqeJFUzwGAOLwF4mzRvum3NlbeRDzL48UA0ekDKuUAAAAAElFTkSuQmCC', 24: 'iVBORw0KGgoAAAANSUhEUgAAABUAAAAVCAYAAACpF6WWAAAElElEQVR4nG2VzW9d1RXF19rn3HvfeziID6VVpca2okIrEBIizFCNMilNYycgFJqMsFTxMYA/ACZhBiMYtAO+BskoxVSFfBgok7Su6ABiCVWiKghFL3GboEgFBWO/e889Zy8GxlFUOKOto72X9tY+57eI646WEPgICgCkd2bvp/GIXHMSdkFqQHYk1mhcketE/Zvx3/6/DgB4TVAIJEp3ctedoQnPC9wfaxqSthIaAt13cU3kJCe0XLryTHNw7ZPtegAwANBRRBKlOz1zOAzjh6GyhdJL3YbnXlLq9WX3TVlKWV/22rovvSwMbCEM44ebb88cJlHOHkUEAG633r01+9v6Rvtj7hyxImBEt+mlGTLkrixU+y+eaU/tWmhG8VQ3UQ/C4FKIFmNDTL72w6OHxm9oCcFwCN6emvmFDXksJ3cXlFr9OU38r1XFAAHudisAkOEWAGoaVs3IQoiMuchzco9DHmvfnf05DsGNhES+GCsOrCLheKtZGD/czI/35qx/wQARL3dnZv8h6RUEMnV6IW34Isg2GJh7eDXgQBkvkRDT8u77aPp7yfJ6yNB3Olv/+NYH1s//96ZmavhRMEyXLNaNQRL65GvN/IVpAOhOz1ypKtuZstwAMJC9l1+ae1mMDQlAqVWJgXvT5f993Iya1SpiJvdbG2/bktgQAl8XwG559rF6KuxM2RMEuOCxIaP4aCQwpyTEwBhqAALqyu5AL3SdRIISFAOr/htfz8Ffa46CcjwJAE1tNQwoCaYkCJgzkT91AA5d6Vo9mFot9r2v965y3SvOcWRwx9LUvouX857pvdWI9+TW11Onxa7Vgw5dEQCBuwxSHQaEZ70/mB+fbBbGxz3hn1VjAYALKFW0Cr1I4PcAkMmn7YYAL1htFsbHB/Pjk170vg0ISDXbM7MbVeSouK7Q8XiGbg6Bf4Bj5A41A5pDV/uJlgYHLjzeLe++y8zPSYg0bHqPpyRdtYqvBnJnn7UZKf2H4O0G/igM8HYEUZLQF/jgBrOS/J0QymODA2uXJLBb1oE4ZXX7VclV5FQ95DGAKAkgAUJrJmCFNZGLcjeRp1alL1CMYJ98PRT9jr9au6RzeyoSEsqJtO7rMTJmh6dWpZvIc1FmTQhYMbNwLHeSEUbCAAQSihWpXpc4f+ELnUXEntUswYbzF8971uVYXdtiIGFGWO4kLzpu9f7zH+Ss96opMwl5m159kqy26at/2n0b9yLjOZCEt6d33xYqm+6TtE05CbmaMvNe744OXvyAEti9N3u7kR9TqksGSJgErwe00uuc05+oVX+emH5msFdC5L2plW/nhQiITC7d3fx6/JnhTdhg3/jTPNFirM1CoEnKJCy1Uqx4L4qtdiX/G8VW45agtgSVQ6DF2kydHh3sG3+KN2HGR7Y4OHpo/MZkvRxhxGazI8TvhvO29QIATcWfbH1XLyBcApodIVqFjbThh5uD46VtjP4g+dmE5wnsj5UZstBnwR0yA6tIIBK5dyd5ZvJ1fnbHobVPrreUa6Lf86i/zM4F8Ii75rxgBsAIxKYZLhi5UqgT9QPjlR/yqG8BaGPHsKID6WoAAAAASUVORK5CYII=', 28: 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAFUUlEQVR4nHVVS2yeVxE9Z+79Hv+PHVeVQOJRYoKbKnK6qIQEuyIRFZM6NQqkCyq1ygYkFgg2NAJRJOjC3rCgC7aURRGOEpHYTUFQ6K4LVlVJm4dp7KggIUSRH7G/x71zWPy2cawy3+Yu7jkz35mZe4hDoUUEPo0MAO2rxx61oHOUvuSOR1x4AACC4T8kbol83TMvVk++9/Zh7F7ww8jXL3/i+Niw/JGDZ2PJIbKQOt1XSCwJBCJ12jbo8tZ299OJs/+4dTgJD5O3V4+et4o/j7WN9VuO7HAAqEta23kPAFVpRdPJd//GijFDbn0zd/pONbv2y4NJCAASAoncLE8+X43bfLflkqsjGSRYLEllvZNNXwcAEy+Z8UTqpBGHcgiMcWho1/1CPbe6sMdpWhwdtq9MPleN23y36akMZDUMVTm0CMjDgOwTFuuZtRv1zNoN7/GbMCABeTAQYMgO77Y8VRM23y5NPksiaxGBEti8+unPxGhvQyhhNPV+3d1+SPrnrOAPjIyedT27zgGAGS+GgtN9I5Hqi2hl1wsCFCMEoknJH62fvHvHSIiyF+PAhrlXjiUtZ323furOUnVm7ce5x18sAGachvAWhLeKwOmc4RDnPObp5LobC4oAcoLHgQ0pe5GErFk+esIMX+u3XDQECDDj4wCwvTx5NAR8KieoT8rBWIAMKOBK/qf6qTtLg5n3V3LCv0MkQTiJ2G+5zHS2WT56wig+UwysdMElWrfticYX2uXJN014M0Y+lHqBQMjC7keT+JIE27k6+UQ15GPtjidIEuAueDEIFWXfMEGnkAUJrEpaOW6xiERZ8QtVwY+3rUTujrOgqqa12/n6ys7wdyTcqG/TiCIyVkdCrAqaBCILoE4ZyYdTJ5Ulrev8ZreZF7rOb6YMtUl5n3zEL5SkpF+cfPqdrr3y0DSNp5GElHWj28wLXe83y5KWOknCcRMwAYA5q3HPs9Xs2gUv8qxcrREmQSNy5CJS/Wb+Z1v6rwFAZt8qxq3oe93znM5Us2sXPObZnNUAIIgJu2//q9317sv9qklQgkdjCB+LUcDLD8y8/8HGtamPGvlM3pGDsA/DAoARWAegEFhbCsvt8tEFMi/FyDo7IIeqAc2lFf9X+llpxUsSWHr+ZjFmD6bOc4wcHMSGwHqkKNajpNuxss83jbwu7RHU/D4aoW0FEl4OGPpObxSMc5xZ2dirrF3WYxBBkl0rVAewTSeva5o3umU0+wMCQUJtL283cmp7OTmSxzOyXN/j6ZUNXZuq9GfEkXR5PnWeAQQSOIQVAgHojyb5K92Od0YYASMZiVFzC6P1jW+VPVYlGL6y0uGLyBJYlMXt1GgrBlKCDmKNsH4ntyJesXp27V05LhVjRgnpYHN7lxe1jXUFJkk4Xpsq8dpUSUL37uVjRW1jyeX3jbIjFWNGd16qZ9fePfzY1TkDBGxvNMvaQur8jQJxjqdHPdC1qSOd8tWi4uNd45lA2L3vIQAimoJ+Ek/cXeW+0SxNPluO28vdPU/SSK7dilQNjX3rf5P8t4CBxFeLip9ttyXavqc4DV5+xOLOpj83PLP6Ky2OOvE/w7ky+Xw1YfNp25GzEshAjPagKmmod5VohLaTkzCNFnzfcHbW/cLwoOHs6p21iFDPrS506/k8IzarIyEaQQEZBLpeud3Iqd3IqeuVwZGERrA6EiIjNpv1fH44t7qwZ2L3efJBX26WPvlwKIoXsGf6SchJyD66FwwIkUAcmT6gy7nvf1Kf+fvt/2v6h5MAQPv7YyfNdQ7SKQnH3fEgAJjhAzPcFPi6Gy9WX37vr4exe/Ff8jpG1ewHjx8AAAAASUVORK5CYII=', 32: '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', 40: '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', 48: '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'}, 'rotate-right': {12: 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAABO0lEQVR4nF2QvS4EURhAz3fvzOz6CcnqECyL0iMgEQUrQuIJdEIjGh2NWkTnDbYikyxbodGIQqGS+EsUQqIzu7N37qcQgtOe5uQIv6jHg8NB5Cetog1jzvLTd7cAb9VSh6hiAHW14q4xrLhU3wUwOenSJjt4bfXKqBHBN+L+PUJZ847F6LmrJ7x86HapL6voZtBp1xFtMcnRUCmXM6vZR1YOZ+5jRtpVtnEoY2GbtRhQiAIrbipN5TU/91jVCpbXc1VFGlWuafplEu+N6G3AP7Zu0K0lyM8+Hv8RyVFvSWtFrR/2zQKoIt9Ol7B6Oh5UKlgBaMT9e6bVruJ0PngonDBypa4+MCOR7PskW4jKT1c/e9JacTcwrGSpvgOYSAqZ14NIkg0uXhL5nVGPB4eD0E8AuKY5y899DQf4BJUri1XQ/QEcAAAAAElFTkSuQmCC', 16: 'iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAACE0lEQVR4nG2SP2hTURTGv3PffTcvSVGhNClJ01dEhxYHQcE/S3elUIRmVnCzTgouQtJNsIMIDgbBySUtKhKKWybFxT8gOohQ8qepGNShSd57N+/d4xAT0tazncP5OIfv+xH+FTMEEQwA8NaJmG901rHBiFSLLn0PAIDLsCiPCABoXNQtz2TVUXkbBivSoiwAhBHvQGBDe9H95HKj5W/NFUyfv9FQ1HvuXrAn6KWclCm9GzYAfjf4hc6rnJ3TTV0jUNVOy6vBj/4zYgbh9ex03xKfbFuk/L1w1clMlejs+z4AcHVR6l7tmm1TiQiAoDDwzBNJBA4qdEel7ZRfD1bjy/VHzHXiKiTaCwKAYUbGEKIo4L5KkGNgYsRV19Ed1EAI1OWaiw2I4hdwsQgQwQQV97SKi4/aY2ZGFEsIy+9F6wJdzqiYSBnGWxCAKdDaGszQYdWrffY70XFlYR4SpwJt5n+zLsphHIT/18D++vbBuUCSWkFgfhLhIhhAG8wFiLF8iR+fsUd9AYKHd7yK+4A/nGTv1eyN0XIZFpdhDQW9zTl3+6nrjD45FEeHbzpevET5r3pAy4LyE93rzjHrof4T3ost1e9ydVHuA0BN0AtrUqb1btiEGQBAFp2zp2Uu+hW1tR9eiS813gCgQ8g5R+QtA6xIQTMAEBpugrGp98L1ZL65wwwiAo/MPAg5LJ0BgH2Qj+38BdkoC4o+w3IjAAAAAElFTkSuQmCC', 20: 'iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACzElEQVR4nI2Uy2ucZRTGf+f9vpnJJIZgsxBzm6lxpaR/QTF0FzEUFDoguBMvC1EkFmwXTmfVegHBjQb6F0SIkCmpuokpFd2IULDSRSV2qiC1CeYyznd7HxffTE2miXg2L5zLy3POc54DfaYlgn7fYTkSJmE9X3ggoY6zGll75Ymp4oDO+Ewn8UwC4Gg5s+vx327Jnr/d6tW0V6uzZcIfDUBgCDPDx1erZ52zc8Gwe5SCQdatCIBEZDt+y8e6VPh99ON4/P7F4mPhQueP9M0c0RLOjKyzUlksDAWvIpFspXckVjC74YU5NGPG6cJIOBU4/3409udLhcDNsOu9ZRo2LRFYjazTrCyURsKP6HjSlMXQJedt7u7mgda/nDiWErxnzr0RiCBKlJQGXSFq+3dDq5HtNSfGzayBRBTr8sD8xusAWuvNcBbu3XM2d3MzWqlsh2UsinwE5hAeoRAgMPdi8VgwFG9md0vtwbdVx/E0ZqdIc5bWA6sRR83KB8XHC2e5n1EquZI8UDbYoxwCGPYMBZOXlq12c1drs6GdWk8fJt4ytrOf41jCcGbIbWeZnH0LQOdK9Qd9/6SiK1MvS9i/LR2xR+T7s3+P3H8V9Fu9nucbCMAsfyWsG9BvBMjLTuTB2UM/ajTwPcQSrofMDLkcqq6RyJzZC1p76hG+WfeHSUXCuJCTYIbvIeuihL3mxHho4a3isBtKdvzl4vzGK7Cf/m5yl8Xkq8qzaaJb5fk7vyhXhB6ItNOsLOjatPT1cSVXjy/+tTw2+hCi5bHRZLX6qb6bVtSs/rRfuPn0u9sdNSufFUfC15CId30LT9OLGwDOMYNxujjkJgmMeDv9pPTcr29JuG6bfaJdrb5jgZ0PjxBtuuO3skQXB+Y3PqzXcRcayEB2AHodZw18+4vpyeKgP4N0MuuekcDRwux6LPf54Nzt1oPZHGX/97D1+/4B/VVdFq2gQRYAAAAASUVORK5CYII=', 24: 'iVBORw0KGgoAAAANSUhEUgAAABUAAAAVCAYAAACpF6WWAAADbklEQVR4nJ2VT2xUVRjFf+e77810gKJhK9gWNRgNmkg3/oWFiS6whhhG3YiJJCYuXECCO8ey1DTuTExw4Y4MGrUFDQmJEBLdQIh/ILBAISwNROm0M/Pm3fu5aKcMdcrC7+bl5d37vfNOzj33PBhS3iS4o2FrKz2OvEkYfO7fs2GAqhMBihNbJy33nV76o+6+UdJtmS4H2Wnp6nkg+o9k7CJK+F9Hto1KV+Y1DHBxbsvzlUp2OCXfmddMBIEAB6LTa7ubcToVNCqv/HkWoHti/NOsZm/GBZ/SasBibuKgVfk4mAwDL5xe6TdxbzkarebaREXgEKPTK/x9wx+obAwfkKBo+X4NAnZmxw5U7wszvVZyC1JKNGUc6XT5dYM68y0fGR2p8oSntD8LVo/RyfIlXt2Ol9URhaLr+7TCcHbs6VC1n1LyiFSk0t+u7r7WXGujet+P7SHoaOph7hhAtSYrur7PuIgLiNInloEkiz3equ6+1vRz5H0nuCNvYH6OHCAlTZopoOUB4Esj0zSpNfvgU3mmZ5HoFfHr2tT1r35vPlbR5KVitY0keu258ZnK/eFA8XeMfZaAYximPAPIZC+GmkhdJzM+8wYGl+IwewKYeIbSCaYQbGlSEGLpMbluZMtN2wii1023qlR/0zTpXuZfWLSXK+t5JKXoyTPh8rziKjupVZu6djlblmIUA+TztBcX1gKTlphuqv/xD3Burb4MQGieBLhG50fWrQfaa70Ay0fyGHZsYG4vwEVc06QMIDlXiE5e1abQ6273Bmc4hoBhuvYZR29gfAQSaXDdAEpPp8q2Y7lIifc0TWLrDhsGuMK2SdA0SRqivzcwB3WOj531UxNenpxI3eMTewH881U+XU6mfjq1v9v88Pw3m7cDOHeAjceRwFPiUIrgyZNlfFmeGH9d79JTfSmBVq46UXVid27sjaySXaityy8sfjv+gsD7H8tUJ3qToKnrP3dmxw4un/0RCzpa/DDxmkr/IpP/QipuL1hlYwh6MqB3gtibkhNqhhXlhrs0v0ujOrEzN3EwG0gpCqco/RZ4C9eGSj+lEsTkqWynQyOvXp/xBqbppQ0bmqfF7JbnrJodTsl3rZWnGGfKxfLDdXtunB0E/A/oIDBAcfKhHXjapXQn+d10OZed1ktXz6/uv2f9n3/UYP0LhpHZ8Qoa6skAAAAASUVORK5CYII=', 28: 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAEMElEQVR4nKVWTWhcVRg9576f+Ukb00Kp1jYZ0qKgFQupi6JQghBLTVsFGVDswp0tdiG4VGPAv4VLpRtB20XRQVRicaGRNAjaRQoGo4iaNmkWsQSNtpPMvDf33uNiZtJJOmkrnuW73/3O99373XMesA4kUGMI11tfiRtDKIGrvpUQqIRAANsmUAkBCQfATpXui+/vrOxJvd8ti7sAgCHmaczUr1dzP7D/5xQASiUExSKcBDb2AsBq5pXkRTh91tNVy/KEIZ414D2MeT1agFLBSb/R4PS1Zb276cnZv5t7k7OFNwV0Z0x4fHVrYwjZD1sZKQzEGZ40Gfb6ikACjFoJBNUACTA5wiW6KIvno8cvfZ18UXgv7gqOwwu2rAGurTwZKRwNczwFB1orxDmDWtVd9h7fk5yuN6CdhtgXZYPuWtUjiokk8SmBc3E2GEgq3mYi0nodZGvyykj3o3EuGLWpbBwxtB7z9Hg5KJdLLC6UVx/llg2uM18UzBvy2ioPxjmDZNl7AMzEpHV6jM0JWBzt7exI/FQQcRsJ4x0mQ5pDPDA91ywCW/bXO14YF4v1i1w6s2NbvDmYhLDZWXgSoQQ1CQzO7Q9IKF+xJ+KNZrt3knO6kib2IA9Mz2miLxJAFuHYP27ZP25RhJdgACC8I3iJhl3eAeSNY00BxJe74sTZX8IQPUHGsHrNPZc7MvuhJhBxL2o3TJpg8BpQ3Vt4J7vRvJiWfSrJtIZkYmNszQ+GBLTk3IPZiAUCSJfcXLYTH2kIBn2wbZKThJ8/vbVjE3EMERFvMPGqgScBJygJyiEAhHQPmDgEBNDyW/bPVBuPzd/QMqE6yZWlytnuQ6iYh5OqFwBSokgfZWhsVZe+uzBzPqyfE7c2K5D8JQGsX+j42vwrJACQG7w8CmC0bVADt9Sam2HVZK3BOYyjvx82BABRVyDUJQCml4C0MK5bEdRHtX2XTRgAsAp+9KmgmkDqEY31ZPFT/axvqxOAGoJpt2YEMB8Ek7WaZrykOB/sqP6DpzkMjwu3IddDMATEYfh2BRmM7Q948PfEUO8HecNa1bsww7eWStvv5l7UNNEXtdvY9AsOw48NIax8s2tn8/Jb0V4qACOPyatLOrL5qZlZYH2pWP6k0BPlccbkzUO27N7ODM6+KsE0R7yt2LlUNqqL3R/e4ZW4dvVjPvHntdbKFj6/d+OmOC3K4PXQ4E4ERFrxFzODMzsbj1ErBK0kyyOFo3GWp+gbcp03qFX8nKTzXpw2AGjUC3FflDM70opHEBAI4V1Fz8SHZ0oowTQ7bGs45U8LA9kOngxaDScEYBrhXpBtGE6ecFVdrCU6ljs885WGYDh8XQHWtczFD3q6OrbxBQpHg/9omasueS1BKwkAaKIvwuJfe1zqd1vfMH2D+Tg2Uz8t5iZ3F+um3y75TfF/flta8S9VPEoaPPiPkgAAAABJRU5ErkJggg==', 32: 'iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAAFcUlEQVR4nJ1WTWxcVxX+zrn3vTeexE6cktKorsdUhUpIFKjEBiocqxJFpoQG5JQlokBV/haIDaqqiVVRCYkdPxKLhCXpWKhV4gRahCZGVSUkVISQoiJZbaa09MdO7NhkZt57956PxXicwRknab/d1T3nfufc8wvcBCSEzWnPOvQGMsrmtCchQ++b8GRP39+QrAEngggsBQDg4uR4kfmJ2LEDAOCcXk4Z3hR5Yw1Ysm2dY4iDBosg9M/DLSIExyEyD7vcuHvf2JgdM2IOhvtV5DaX9uRiARi4qiqvmPH3CfwpmV3e2P6N46AIWL5QO2qU17IvXvzHdYRbFhEAwrmPPAaHp1wmNQSg7BqMCOhdAxCowieZAh6IOS8i2tN+tnWy/15+dupX6W3uu/lqWA3AJ2QY2Vu/OVS9fTI74av6dXaIorDcOcl8dSuMcYvQ9dRD2xAj8zTVTKqCcjM2ulfz72fVSj0dc98rrsRAoUgSPyWDZDgOwUMTWbHmz6Vj7nC+HgpAkmxUpWzHd0E5S9rLZvpvAFC1uwT6OQhmkz364XzTCMCyqrq8be9kidxRBJoK1MiCKQYIt4LdPVN7Ntvvj3XXQp6mmhkZoPJTn3d/KUfeXh0W843TH/vQSJL/gKJPwuAsMqSJ+KIkRSAqgJEllT3CPllnsfaNypj7bX4lFi6RRETWWdrXkodbTQBgHR6HAaxsBfEgBCtgPyuLxanPayIvWGBqBAS95Bkk7NWOwFbP3TOmMTwTOzRVUVWUeZdHq0daS2x8PMXchVIEAfM7kgyQvsEEvgJBMki2E4rz004A7onh0XRMD4XcymSP+qLNn1WPXFxiA6kcu1D0M/c61CGYg+WLU79O97sfxYKyCxkBwONwr2BV8CgC6Zyk5dX4XiVNfs46FHMohxIBYHPay8xSKD4z9Xh6wD2RX4pdACkAG5TrHSSVGNWLwNaeq+2n4f6yQ0n2KPJNW5QjyxvknBNZsCFcPawssWc6N6xjyCpSua6VEEAqKDbjcre0tz0AVDOddOB4iAgAvDi+REJwfmFoJ+qjnyzZw63f5c/XXk1H3XjoRIbIa3pOWFEnJXBh31f/c8kDQAwcT6uC2DUiEhblLRGQjV3iNgTZI62/30yGgNyweb8fkFAsDO/NAIA5mAjoAcBR1mJBkCJwAnV2Z+9Lb/DADohg91gPQAGgbfZGCFhT6Y0rUh4QAXF47pa/9FahJHT8aGtdFK8kI8KybRTgy5f/dPc+HF/gbkN1N7AOJeF201Ocn+4VqcgpeBGLLNK9enCkHX8s8zAsILllMkJlHiaCuFujkK3WBrx0795yPX9VE7kjBprzYNnmF0aOts4PtLahj2zF28kMwtUzE3dWDySfxhX3F5ld3hicrwCgIiAaUHngX5sx8kk3IkqjkfB+RJ/rnJ58sN/aWIdnE54NODbg2IRv1uFFQJlB6JyefDBLk78BeiaP4c8rz987um1Q38NtK/vj6XTt2Wz82niKQBTgGW/uFzK7vDLUw3P3HAyIP4TyJwpxZWFFttelRQf3ZV967Z8ktJ/Fwwfwuj+bjrqZfD0UIuLTvapl294D+YdIedkTrSAUpdwlis9CMJtU9fbiv2ZGhsq4T4sr8Y8t8Y989K/LpcxfK5mhKwYbEyPlqD+ZfJAVY0RQtu3UJe1869BD717dGcObLFG1b8LpUy6TKQSgzA1mDP17EqIq20tU6LJlhqez2ddP7HxrO2l2EoqAJIR1qJ9tnVyP7pOxw2+XJV+EYNU59WlFk7SiiXPqIVgtS74Yu/Ydb+6+bPb1E1u1eB3ZUA//z9udS22zth+FmyjL3iKcJHoZaXxTZlrru+m8b2yv+vzgq/4g/gfR6P0uAAky/AAAAABJRU5ErkJggg==', 40: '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', 48: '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'}})
-ICON_NAMES.update({"Refresh Games":"rotate-right","Steam Login":"user","Re-scan":"rotate-right"})
+ICON_NAMES.update({"Refresh Games":"rotate-right","Steam Login":"user","Rescan":"rotate-right"})
 
 def title_words(text):
     return " ".join(w[:1].upper()+w[1:] for w in text.split(" "))
@@ -599,17 +604,17 @@ class RoundButton(tk.Canvas):
         super().configure(width=width,cursor="arrow" if self.disabled else "hand2",takefocus=int(not self.disabled))
         fg=WHITE
         if self.disabled:
-            bg,edge,fg="#0C0C0C","#141414","#A6A198"
+            bg,edge,fg="#0C0C0C",BLACK,"#A6A198"
         elif self.primary:
             bg="#C4922E" if self.down else "#FFD077" if self.hover else GOLD
             edge,fg=bg,BLACK
         else:
-            bg="#382B14" if self.down else "#1D180F" if self.hover else SURFACE
-            edge=FOCUS if self.down else EDGE
+            bg="#382B14" if self.down else SURFACE
+            edge=BLACK
         if not self.disabled and not self.down:
             level=getattr(self,"step",0)
             if self.primary: bg=edge=[GOLD,"#FABD35","#FDC34B","#FFCA61","#FFD077"][level]
-            else: edge=[EDGE,"#2A261D","#392E19","#48391B","#61491A"][level]
+            else: bg=[SURFACE,"#151411","#191710","#201B10","#261F10"][level]
         if self.focused:
             edge="#B98319" if self.primary else FOCUS
         self.back=rounded_image(self._root(),width,self.h,self.h//2 if self.is_tab else px(12),bg,edge)
@@ -633,6 +638,10 @@ class RunProgress(tk.Canvas):
         self.timer=None
         self.scope="Game"
         self.value=self.target=0.0
+        self.track=self.create_line(0,0,0,0,width=px(10),capstyle="round",fill="#202020")
+        self.fill_bar=self.create_line(0,0,0,0,width=px(10),capstyle="round",fill=GOLD)
+        self.tip=self.create_oval(0,0,0,0,fill="#FFF0C3",outline="")
+        self.bar_state=None
         self.bind("<Configure>",lambda e:self.paint())
         self.bind("<Map>",lambda e:self.paint())
 
@@ -670,14 +679,16 @@ class RunProgress(tk.Canvas):
 
     def paint(self):
         w=max(12,self.winfo_width())
-        self.delete("all")
         x,y=px(5),px(7)
-        self.create_line(x,y,w-x,y,width=px(10),capstyle="round",fill="#202020")
+        self.coords(self.track,x,y,w-x,y)
         end=x+(w-2*x)*self.value/100
-        if end>x:
-            self.create_line(x,y,end,y,width=px(10),capstyle="round",fill=GOLD)
-            if self.value<100:
-                self.create_oval(end-px(3),px(4),end+px(3),px(10),fill="#FFF0C3",outline="")
+        state=(end>x,0<self.value<100)
+        if state!=self.bar_state:
+            self.itemconfigure(self.fill_bar,state="normal" if state[0] else "hidden")
+            self.itemconfigure(self.tip,state="normal" if state[1] else "hidden")
+            self.bar_state=state
+        if state[0]: self.coords(self.fill_bar,x,y,end,y)
+        if state[1]: self.coords(self.tip,end-px(3),px(4),end+px(3),px(10))
         text="100%" if self.value>=100 else f"{int(self.value*10)/10:.1f}%"
         text="Infinite" if self.scope=="Infinite" else f"{self.scope:<5} {text:>6}"
         if self.readout.cget("text")!=text:
@@ -739,7 +750,7 @@ def tooltip(app):
     elif app.running:
         line = "Between batches"
     elif app.loading:
-        line = "Fetching games…"
+        line = "Scanning games…"
     else:
         line = "Idle" if d["pending"] else "Queue empty"
     counts = f"{len(d['pending'])} remaining • {len(d['done'])} completed"
@@ -1087,6 +1098,9 @@ class QueueScroll(tk.Canvas):
         self.paint()
 
     def paint(self,event=None):
+        key=(self.winfo_width(),self.winfo_height(),self.first,self.last,self.hover,self.drag is not None)
+        if getattr(self,"paint_key",None)==key: return
+        self.paint_key=key
         self.delete("all")
         self.travel=0
         self.span=1-(self.last-self.first)
@@ -1186,28 +1200,6 @@ def on_window_resize(win,callback):
     # those in Tcl before Tkinter constructs and dispatches Python Events.
     cmd=win.register(callback)
     win.tk.call("bind",win._w,"<Configure>",f'+if {{"%W" eq "{win._w}"}} {{{cmd} %w %h}}')
-
-
-def layout_queue(root,outer):
-    x,y=px(24),px(20)
-    pending=None
-    last=None
-    def layout():
-        nonlocal pending
-        pending=None
-        w,h=last
-        outer.place(x=x,y=y,width=max(1,w-2*x),height=max(1,h-2*y))
-    def resize(w,h):
-        nonlocal last,pending
-        size=int(w),int(h)
-        if size==last or min(size)<2: return
-        first=last is None
-        last=size
-        if first: layout()
-        elif pending is None:
-            pending=root.after(16,layout)
-    on_window_resize(root,resize)
-    resize(root.winfo_width(),root.winfo_height())
 
 
 class WindowPositions:
@@ -1385,7 +1377,7 @@ def window_header(win,header,close,main=False):
             hot=c.focus_get()==c or getattr(c,"inside",False)
             c.delete("all")
             bg=("#401B1A" if name=="close" else "#261E0F") if hot else SURFACE
-            c.bg_image=rounded_image(win._root(),size,size,px(10),bg,bg)
+            c.bg_image=rounded_image(win._root(),size,size,px(10),bg,BLACK)
             c.create_image(0,0,image=c.bg_image,anchor="nw")
             glyph="restore" if name=="maximize" and win.state()=="zoomed" else name
             c.create_image(size//2,size//2,image=win._root().window_icons[glyph,bool(hot)])
@@ -1609,11 +1601,16 @@ class App:
         self.started=None
         self.view = "Queue"
         self.results = queue.Queue()
+        self.session_key=None
         self.key_to_save=None
         self.controls = []
         self.tabs = {}
         outer = tk.Frame(root,bg=BLACK)
-        layout_queue(root,outer)
+        # Let Tk resolve the client area in its native geometry pass. Delayed
+        # Configure sizes can already be stale in the Windows sizing loop.
+        margin_x,margin_y=px(24),px(20)
+        outer.place(x=margin_x,y=margin_y,relwidth=1,relheight=1,
+                    width=-2*margin_x,height=-2*margin_y)
         head = bar(outer)
         tk.Label(head,image=root.art[min(root.art,key=lambda n:abs(n-px(40)))],bg=BLACK,bd=0).pack(side="left",padx=(0,px(10)))
         label(head,"Steam",21,WHITE,True).config(font=(TITLE_FONT,font_px(21),"bold"))
@@ -1628,8 +1625,7 @@ class App:
         self.pending_update=None
         window_header(root,head,self.hide_or_close,True)
         button(head,"Settings",self.settings,side="right")
-        self.controls.append(button(head,"Fetch games",self.get,True,"right"))
-        self.controls.append(button(head,"Import TXT",self.load,side="right"))
+        self.controls.append(button(head,"Scan games",self.refresh_games,True,"right"))
         self.summary=Stats(outer)
         self.estimate="Idle"
         tabs = bar(outer,pady=(0,12))
@@ -1640,7 +1636,8 @@ class App:
         self.controls.append(button(account,"Steam Login",self.login,side="right"))
         self.login_label=label(account,"  Not Checked",10,MUTED,True,"right")
         self.login_label.pack_configure(padx=(0,px(6)))
-        self.controls.append(button(tools,"Refresh Games",self.refresh_games,side="right"))
+        self.refresh_action=button(tools,"Refresh Games",self.refresh_games,side="right")
+        self.refresh_action.minimum_width=self.refresh_action.winfo_reqwidth()
         self.beta_toggle=checkbox(tools,"Exclude Betas",self.hide_beta,self.toggle_beta)
         self.beta_toggle.pack(side="right",padx=px(10))
         searchbox=tk.Frame(tools,bg=BLACK)
@@ -1649,8 +1646,10 @@ class App:
         self.search.bind("<KeyRelease>",lambda e:self.refresh())
         # Keep the button and status together when large counts fill the tab row.
         def fit_account(event=None):
-            needed=sum(tab.winfo_reqwidth()+6 for tab in self.tabs.values())
-            row=tabs if needed+account.winfo_reqwidth()+px(6)<=tabs.winfo_width() else tools
+            if event is None or event.widget==account or not hasattr(account,"threshold"):
+                account.threshold=sum(tab.winfo_reqwidth()+6 for tab in self.tabs.values())+account.winfo_reqwidth()+px(6)
+            width=event.width if event and event.widget==tabs else tabs.winfo_width()
+            row=tabs if account.threshold<=width else tools
             if getattr(account,"row",None)!=row:
                 account.pack_forget()
                 account.pack(in_=row,side="right" if row==tabs else "left")
@@ -1663,20 +1662,20 @@ class App:
         row = bar(bottom,pady=px(12))
         self.queue_actions=tk.Frame(row,bg=BLACK)
         self.card_actions=tk.Frame(row,bg=BLACK)
-        self.rescan=button(self.card_actions,"Re-scan",self.rescan_cards)
         self.scan_note=label(self.card_actions,"",10,MUTED)
         self.scan_note.pack_configure(padx=px(10))
         for text,cmd in [("Queue selected",lambda:self.edit("add")),("Queue visible",lambda:self.edit("all")),
                          ("Remove selected",lambda:self.edit("remove")),("Clear queue",lambda:self.edit("clear"))]:
             self.controls.append(button(self.queue_actions,text,cmd))
         button(row,"Export queue",self.export,side="right")
+        self.controls.append(button(row,"Import queue",self.load,side="right"))
         statusrow=bar(bottom,pady=(6,4))
         percent=label(statusrow,"0.0%",11,GOLD,True,"right")
         self.overall=label(statusrow,"",10,MUTED,True,"right")
         digits="Consolas" if os.name=="nt" else "DejaVu Sans Mono"
         percent.config(width=13,anchor="e",font=(digits,font_px(11),"bold"))
         self.overall.config(width=32,anchor="e",font=(digits,font_px(10),"bold"))
-        self.status = label(statusrow,"Ready  •  Import games.txt or fetch your Steam library.",12,WHITE,True)
+        self.status = label(statusrow,"Ready  •  Import games.txt or scan your Steam library.",12,WHITE,True)
         style = ttk.Style(root)
         style.configure("Treeview",background=BLACK,fieldbackground=BLACK,foreground=WHITE,
                         borderwidth=0,rowheight=px(35),font=(FONT,font_px(10)))
@@ -1772,7 +1771,7 @@ class App:
         if self.running and ((v=="Cards") != (self.farming or self.card_scan)):
             return
         if v=="Cards" and self.drops and not self.running and not self.bridge:
-            self.status.config(text="Saved drops • Re-scan to refresh or Resume to check each game.")
+            self.status.config(text="Saved drops • Rescan to refresh or Resume to check each game.")
         elif self.view=="Cards" and v!="Cards" and not self.running:
             self.status.config(text="Ready")
         self.view = v
@@ -1900,16 +1899,22 @@ class App:
         self.show("Cards")
         self.status.config(text="Checking Steam sign-in…")
 
-    def refresh_games(self):
-        if self.running or self.loading: return
-        sid=self.cfg.get("steamid")
-        if sid and os.name=="nt":
+    def library_key(self,sid):
+        if not re.fullmatch("[0-9]{17}",sid): return None
+        if self.session_key and self.session_key[0]==sid:
+            return self.session_key[1]
+        if os.name=="nt":
             try:
                 key=protect_key(key_path(sid).read_bytes(),False).decode("ascii")
-                if re.fullmatch("[a-fA-F0-9]{32}",key):
-                    return self.fetch_library(key)
+                if re.fullmatch("[a-fA-F0-9]{32}",key): return key
             except (OSError,ValueError): pass
-        self.get()
+        return None
+
+    def refresh_games(self):
+        if self.running or self.loading: return
+        key=self.library_key(self.cfg["steamid"])
+        if key: return self.fetch_library(key)
+        self.settings(library=True)
 
     def fetch_library(self,key):
         self.loading=True
@@ -1935,6 +1940,8 @@ class App:
         q = self.search.get().strip().casefold()
         old = self.tree.selection()
         pos = self.tree.yview()[0]
+        for job in self.jobs.values():
+            if job: job.pop("display_left",None)
         self.tree.delete(*self.tree.get_children())
         waiting,finished = set(pending),set(done)
         rows=[]
@@ -1987,14 +1994,13 @@ class App:
                           ("hourglass-half","Queue ETA",self.estimate)])
         self.summary.update_cells(cells)
         busy = self.running or self.loading
+        self.refresh_action.command=self.rescan_cards if cards else self.refresh_games
+        self.refresh_action.config(text="Rescan" if cards else "Refresh Games",
+                                   state="disabled" if busy else "normal")
         if cards:
             self.queue_actions.pack_forget()
             self.card_actions.pack(side="left")
-            self.rescan.config(state="disabled" if busy else "normal")
-            info=self.scan_info()
-            scope="All pages" if info.get("full") else "Page 1"
-            stamp=info.get("time")
-            self.scan_note.config(text=scope+(time.strftime("   •   Last scan %d %b %Y, %H:%M",time.localtime(stamp)) if stamp else ""))
+            self.update_scan_note()
         else:
             self.card_actions.pack_forget()
             self.queue_actions.pack(side="left")
@@ -2003,7 +2009,7 @@ class App:
         enabled=not (cards or self.loading or self.stopping or self.card_scan or self.farming) and c["low"]
         self.batch_check.config(state="normal" if enabled else "disabled",cursor="hand2" if enabled else "arrow")
         for w in self.controls:
-            w.config(state="disabled" if busy or (cards and w.caption not in ("Fetch games","Import TXT","Steam Login","Refresh Games")) else "normal")
+            w.config(state="disabled" if busy or (cards and w.caption not in ("Scan games","Import queue","Steam Login")) else "normal")
         self.sync_run_button()
         self.count.config(text=f"{self.queue_size:,} remaining  /  {len(groups[4]):,} done")
         if len(pending)>self.queue_size:
@@ -2087,8 +2093,12 @@ class App:
                     self.positions.track(win,key,w,h,(x,y))
                 else:
                     win.geometry(f"+{x}+{y}")
-        win.after_idle(position)
-        win.after_idle(lambda:dark_title(win))
+        if title=="Settings":
+            win.position_settings=position
+            win.withdraw()
+        else:
+            win.after_idle(position)
+            win.after_idle(lambda:dark_title(win))
         header=bar(win,pady=(0,px(14)))
         icon=self.r.art[min(self.r.art,key=lambda n:abs(n-px(26)))]
         label(header,"").config(image=icon,bd=0)
@@ -2134,20 +2144,36 @@ class App:
     def updates(self):
         import webbrowser
         win=self.dialog("Steam Queue Updates")
-        header=bar(win)
+        width=px(514)
         def icon(widget,name):
-            widget.config(image=self.r.symbols[name,False],compound="left",padx=px(6))
-        icon(label(header,VERSION,10,WHITE,True),"layer-group")
-        icon(label(header,"Beta + Stable" if "-" in VERSION else "Stable",10,MUTED,True,"right"),"github")
-        title=label(bar(win,pady=(px(13),px(3))),"Patch Notes",11,GOLD,True)
+            widget.config(image=self.r.symbols[name,False],compound="left",padx=px(7))
+        # Reserve space for two lines so status changes do not move the controls.
+        panel=tk.Canvas(win,width=width,height=px(84),bg=BLACK,bd=0,highlightthickness=0)
+        panel.pack(fill="x")
+        panel.back=rounded_image(self.r,width,px(84),px(14),SURFACE,BLACK)
+        panel.create_image(0,0,image=panel.back,anchor="nw")
+        panel.create_text(px(16),px(21),anchor="w",text="Installed   "+VERSION,
+                          font=(FONT,font_px(10),"bold"),fill=WHITE)
+        channel="Beta + Stable" if "-" in VERSION else "Stable"
+        panel.create_text(width-px(16),px(21),anchor="e",text=channel,
+                          font=(FONT,font_px(9),"bold"),fill=MUTED)
+        state=tk.Label(panel,text="Checking GitHub…",bg=SURFACE,fg=MUTED,bd=0,
+                       anchor="w",justify="left",wraplength=width-px(70),font=(FONT,font_px(10),"bold"))
+        state.place(x=px(10),y=px(54),anchor="w",width=width-px(20))
+        icon(state,"rotate-right")
+        heading=bar(win,pady=(px(16),px(3)))
+        title=label(heading,"Patch Notes",12,WHITE,True)
         icon(title,"list-ul")
-        frame=bar(win)
-        notes=tk.Text(frame,bg=BLACK,selectbackground=GOLD,selectforeground=BLACK,fg=WHITE,font=(FONT,font_px(10)),
-                      wrap="word",width=48,height=7,padx=px(2),pady=px(2),bd=0,highlightthickness=0)
+        frame=tk.Frame(win,bg=BLACK,width=width,height=px(230))
+        frame.pack(fill="x")
+        frame.pack_propagate(False)
+        notes=tk.Text(frame,bg=BLACK,selectbackground=GOLD,selectforeground=BLACK,fg="#D6D2CA",
+                      font=(FONT,font_px(10)),wrap="word",width=1,height=1,padx=px(5),
+                      pady=px(2),bd=0,highlightthickness=0,insertwidth=0)
         notes.tag_configure("section",foreground=GOLD,font=(FONT,font_px(10),"bold"),
-                            spacing1=px(10),spacing3=px(3))
-        notes.tag_configure("item",foreground=WHITE,spacing1=px(3),spacing2=px(2),spacing3=px(3))
-        notes.tag_configure("lead",foreground=GOLD,font=(FONT,font_px(10),"bold"))
+                            spacing1=px(11),spacing3=px(3))
+        notes.tag_configure("item",spacing1=px(2),spacing2=px(3),spacing3=px(3))
+        notes.tag_configure("lead",foreground=WHITE,font=(FONT,font_px(10),"bold"))
         scroll=QueueScroll(frame,notes)
         notes.configure(yscrollcommand=scroll.set)
         notes.pack(fill="both",expand=True)
@@ -2155,19 +2181,15 @@ class App:
             if not win.winfo_ismapped() or notes.winfo_width()<px(100):
                 win.after(50,fit)
                 return
-            # Measure wrapped display lines with the actual fonts at this DPI.
-            from tkinter import font
             scroll.pack_forget()
             win.update_idletasks()
-            line=font.Font(font=notes.cget("font")).metrics("linespace")
-            height=int(notes.tk.call(notes._w,"count","-update","-ypixels","1.0","end"))
-            extra=win.winfo_reqheight()-notes.winfo_reqheight()+px(6)
+            height=int(notes.tk.call(notes._w,"count","-update","-ypixels","1.0","end"))+px(10)
+            extra=win.winfo_reqheight()-frame.winfo_reqheight()
             x,y=win.winfo_x(),win.winfo_y()
             left,top,right,bottom=self.positions.work_area(win,x,y,win.winfo_width(),win.winfo_height())
-            cap=max(3,(bottom-top-extra-px(60))//line)
-            rows=min(cap,max(5,(height+line-1)//line))
-            notes.config(height=rows)
-            if height>rows*line: scroll.pack(side="right",fill="y",before=notes)
+            cap=max(px(75),min(px(440),bottom-top-extra-px(52)))
+            frame.config(height=min(cap,max(px(95),height)))
+            if height>cap: scroll.pack(side="right",fill="y",before=notes)
             win.update_idletasks()
             target=max(top,min(y,bottom-win.winfo_reqheight()-px(18)))
             if target!=y: win.geometry(f"+{x}+{target}")
@@ -2178,7 +2200,7 @@ class App:
             for i,line in enumerate(lines):
                 if i: notes.insert("end","\n")
                 if line.startswith("#"):
-                    notes.insert("end",line.lstrip("# ").upper(),"section")
+                    notes.insert("end",line.lstrip("# "),"section")
                 else:
                     lead,sep,rest=line.partition(" — ")
                     if sep and len(lead)<40:
@@ -2189,11 +2211,6 @@ class App:
             notes.yview_moveto(0)
             win.after(40,fit)
         display(LOCAL_NOTES)
-        statusbar=bar(win,pady=(px(10),px(9)))
-        statusbar.config(bg=SURFACE)
-        state=label(statusbar,"Checking GitHub…",10,MUTED,True)
-        state.config(bg=SURFACE,wraplength=px(385),justify="left",pady=px(7))
-        icon(state,"rotate-right")
         meter=tk.Canvas(win,bg=BLACK,height=px(9),highlightthickness=0)
         def paint(fraction):
             meter.delete("all")
@@ -2203,7 +2220,7 @@ class App:
             meter.pack(fill="x",before=actions,pady=(0,px(6)))
             for v,color in ((1,EDGE),(fraction,GOLD)):
                 if v: meter.create_line(px(4),px(5),px(4)+v*(meter.winfo_width()-px(8)),px(5),width=px(6),capstyle="round",fill=color)
-        actions=bar(win)
+        actions=bar(win,pady=(px(14),0))
         messages=queue.Queue()
         cancel=threading.Event()
         win.bind("<Destroy>",lambda e:cancel.set() if e.widget==win else None)
@@ -2250,7 +2267,7 @@ class App:
                     continue
                 if kind=="error":
                     icon(state,"triangle-exclamation")
-                    state.config(text=result,fg="#FF9686")
+                    state.config(text="Could not check GitHub. Try again." if len(result)>90 else result,fg="#FF9686")
                     change("Retry",check)
                     return
                 if isinstance(result[0],Path):
@@ -2263,6 +2280,7 @@ class App:
                 if version_key(tag)>version_key(VERSION):
                     title.config(text="Patch Notes    "+tag)
                     display(body)
+                    icon(state,"cloud-arrow-down")
                     if launcher:
                         state.config(text="Update available. Download the unsigned EXE beside this version.",fg=GOLD)
                         change("Download",lambda:download(tag))
@@ -2271,12 +2289,16 @@ class App:
                         change("View Release",lambda:webbrowser.open(RELEASES+"/tag/"+tag))
                 else:
                     icon(state,"circle-check")
-                    state.config(text="Up to date   •   GitHub "+tag,fg="#86D9AD")
+                    if title.cget("text")!="Patch Notes":
+                        title.config(text="Patch Notes")
+                        display(LOCAL_NOTES)
+                    state.config(text="Up to date" if tag==VERSION else "Up to date   •   Latest on GitHub "+tag,fg="#86D9AD")
                     change("Check Again",check)
                 return
         button(actions,"Close",win.destroy)
         button(actions,"GitHub",lambda:webbrowser.open(RELEASES))
         action=button(actions,"Check Again",check,True,"right")
+        action.config(state="disabled")
         win.after(100,check,False)
 
 
@@ -2326,22 +2348,37 @@ class App:
         threading.Thread(target=scan,daemon=True).start()
         self.r.after(150,done)
 
-    def settings(self):
+    def settings(self,library=False):
         if self.running or self.loading:
-            return messagebox.showinfo("Settings","Stop the queue or wait for the fetch to finish first.")
+            return messagebox.showinfo("Settings","Stop the queue or wait for the scan to finish first.")
         win = self.dialog("Settings")
         win.title("Steam Queue "+VERSION+" • Settings")
+        import webbrowser
+        nav=tk.Frame(win,bg=BLACK)
+        pages=tk.Frame(win,bg=BLACK)
+        general=tk.Frame(pages,bg=BLACK)
+        steam=tk.Frame(pages,bg=BLACK)
+        tabs={}
+        def select(page):
+            for panel,tab in tabs.items():
+                active=panel==page
+                tab.config(bg=GOLD if active else BLACK,image=self.r.symbols[ICON_NAMES[tab.caption],active])
+                if active: panel.pack(fill="both",expand=True)
+                else: panel.pack_forget()
+        for panel,title in [(general,"General"),(steam,"Steam Library")]:
+            tabs[panel]=button(nav,title,lambda p=panel:select(p))
         fields={}
-        def section(title,icon):
-            row=bar(win,pady=(px(9),px(7)))
+        def section(parent,title,icon):
+            row=bar(parent,pady=(px(9),px(7)))
             heading=label(row,"  "+title,11,GOLD,True)
             heading.config(image=self.r.symbols[icon,False],compound="left")
+            return row
         def field(parent,k,title,width):
             cell=tk.Frame(parent,bg=BLACK)
             cell.pack(side="left",fill="x",expand=True,padx=px(4))
             label(bar(cell),title,10,MUTED,True)
             fields[k]=rounded_entry(bar(cell,pady=(px(4),0)),self.cfg[k],width)
-        section("Steam account","user")
+        section(win,"Steam account","user")
         row=bar(win)
         field(row,"steamid","Steam ID (17 digits)",19)
         field(row,"dll","Steamworks library",25)
@@ -2356,12 +2393,14 @@ class App:
             button(row,text,cmd,side="right").pack_configure(anchor="s")
         self.dll_entry=fields["dll"]
         label(bar(win,pady=(px(6),0)),"Use a trusted DLL. Changing accounts clears the current library and queue.",9,MUTED)
-        section("Queue timing","clock")
-        row=bar(win)
+        nav.pack(fill="x",pady=(px(14),px(4)))
+        pages.pack(fill="both",expand=True)
+        section(general,"Queue timing","clock")
+        row=bar(general)
         for k,title in [("low","Min seconds"),("high","Max seconds"),("gap","Gap (sec)"),("parallel","At once (1–32)"),("limit","Run Limit (games)")]:
             field(row,k,title,10)
-        label(bar(win,pady=(px(6),0)),"Set either timer to 0 to run one batch until Stop. Run limit 0 means no game limit.",9,MUTED)
-        section("Preferences","gear")
+        label(bar(general,pady=(px(6),0)),"Set either timer to 0 to run one batch until Stop. Run limit 0 means no game limit.",9,MUTED)
+        section(general,"Preferences","gear")
         to_tray=tk.BooleanVar(win,value=self.cfg.get("close_to_tray",True))
         shuffle=tk.BooleanVar(win,value=self.cfg["shuffle"])
         try:
@@ -2373,14 +2412,84 @@ class App:
                 ("Shuffle games",shuffle,"Randomize the order before each run"),
                 ("Close to system tray",to_tray,"Keep the queue running when you close the window"),
                 ("Start with Windows",startup,"Open the app at sign-in without starting a queue")]:
-            row=bar(win,pady=px(2))
+            row=bar(general,pady=px(2))
             check=checkbox(row,text,var)
             check.pack(side="left")
             label(row,hint,9,MUTED,False,"right")
             if var is startup and (os.name!="nt" or enabled is None):
                 check.config(state="disabled",cursor="arrow")
+        header=section(steam,"Steam Web API key","cloud-arrow-down")
+        link=label(header,"Get API Key ↗",10,GOLD,True,"right")
+        link.config(cursor="hand2",takefocus=True)
+        for event in ("<Button-1>","<Return>","<space>"):
+            link.bind(event,lambda e:(webbrowser.open("https://steamcommunity.com/dev/apikey"),"break")[1])
+        credentials=bar(steam)
+        remember=tk.BooleanVar(win,value=os.name=="nt")
+        full=tk.BooleanVar(win)
+        sid_var=tk.StringVar(win,value=fields["steamid"].get())
+        fields["steamid"].configure(textvariable=sid_var)
+        key_entry=None
+        mode="current"
+        def render_key(action="current"):
+            nonlocal key_entry,mode
+            mode=action
+            key_entry=None
+            for child in credentials.winfo_children(): child.destroy()
+            sid=sid_var.get().strip()
+            valid=bool(re.fullmatch("[0-9]{17}",sid))
+            stored=valid and os.name=="nt" and key_path(sid).exists()
+            available=bool(self.library_key(sid))
+            row=bar(credentials)
+            if action=="forget":
+                label(row,"Key will be removed when you save.",10,GOLD,True)
+                button(row,"Undo",render_key,side="right")
+            elif action=="current" and available:
+                label(row,"  Key saved for this Windows user" if stored else "  Key available for this session",
+                      10,"#75E3B2",True).config(image=self.r.symbols["circle-check",False],compound="left")
+                button(row,"Forget key",lambda:render_key("forget"),side="right")
+                button(row,"Change key",lambda:render_key("change"),side="right")
+            else:
+                if action=="change": button(row,"Undo",render_key,side="right")
+                elif stored: button(row,"Forget key",lambda:render_key("forget"),side="right")
+                key_entry=rounded_entry(row,"",32,hint="Paste your 32-character Steam Web API key")
+                key_entry.configure(show="•")
+                if action=="change": key_entry.focus_set()
+            options=bar(credentials,pady=(px(6),px(5)))
+            fetch_button=button(options,"Scan library",lambda:apply("library"),True,"right")
+            if action=="forget": fetch_button.config(state="disabled")
+            if key_entry is not None and os.name=="nt":
+                checkbox(options,"Remember key for this Windows user",remember).pack(side="left")
+                if stored and not available: label(options,"Saved key unavailable",9,GOLD)
+            else:
+                label(options,"Scan your Steam library for games and playtime.",10,MUTED)
+        previous_sid=""
+        def account_changed(*args):
+            nonlocal previous_sid
+            sid=sid_var.get().strip()
+            # Preserve a first-time key pasted before the Steam ID, but never
+            # carry an edited credential from one account to another.
+            draft=key_entry.get() if not previous_sid and key_entry is not None else ""
+            previous_sid=sid if re.fullmatch("[0-9]{17}",sid) else ""
+            full.set(self.data.get("badge_history",{}).get(sid,{}).get("full",False))
+            remember.set(os.name=="nt")
+            render_key()
+            if draft and key_entry is not None: key_entry.insert(0,draft)
+        sid_var.trace_add("write",account_changed)
+        account_changed()
+        section(steam,"Trading cards","layer-group")
+        label(bar(steam),"Card scans use your Steam sign-in. No API key required.",10,MUTED)
+        card_actions=bar(steam,pady=(px(9),0))
+        checkbox(card_actions,"Scan all badge pages",full).pack(side="left")
+        button(card_actions,"Scan cards",lambda:apply("cards"),side="right")
+        button(card_actions,"Steam QR sign-in",lambda:apply("login"),side="right")
+        # Measure both pages once so the footer stays in place when switching.
+        for panel in tabs: panel.pack(fill="x")
+        pages.update_idletasks()
+        pages.configure(width=max(p.winfo_reqwidth() for p in tabs),height=max(p.winfo_reqheight() for p in tabs))
+        pages.pack_propagate(False)
+        select(steam if library else general)
         tk.Frame(win,bg=BLACK,height=1).pack(fill="x",pady=px(12))
-        def apply():
+        def apply(action=None):
             c = {k:e.get().strip().strip('"') for k,e in fields.items()}
             try:
                 for k in ("low","high","gap","limit","parallel"):
@@ -2394,6 +2503,16 @@ class App:
                     raise ValueError()
             except ValueError:
                 return messagebox.showerror("Check settings","Use a 17-digit ID and whole numbers. Maximum must be at least minimum. Use 1–32 simultaneous games and nonnegative gap and limit.",parent=win)
+            sid=c["steamid"]
+            entered=key_entry.get().strip() if key_entry is not None else ""
+            if (action or entered) and not sid:
+                fields["steamid"].focus_set()
+                return messagebox.showerror("Steam ID","Enter your 17-digit Steam ID.",parent=win)
+            key=entered or (self.library_key(sid) if mode=="current" else None)
+            if (entered or action=="library" or mode=="change") and not re.fullmatch("[a-fA-F0-9]{32}",key or ""):
+                select(steam)
+                if key_entry is not None: key_entry.focus_set()
+                return messagebox.showerror("Steam Web API key","Enter a 32-character key or undo the change.",parent=win)
             c["shuffle"] = shuffle.get()
             c["close_to_tray"] = to_tray.get()
             if self.cfg["steamid"] and c["steamid"]!=self.cfg["steamid"]:
@@ -2404,6 +2523,19 @@ class App:
                     set_startup(startup.get())
                 except OSError as e:
                     return messagebox.showerror("Could not change Windows startup",str(e),parent=win)
+            if entered and action=="library" and remember.get():
+                # Keep the previous credential if Steam rejects a replacement.
+                self.key_to_save=entered
+                self.session_key=None
+            elif entered or mode=="forget":
+                if os.name=="nt":
+                    try:
+                        save_key(sid,entered if remember.get() and entered else None)
+                    except OSError:
+                        return messagebox.showerror("API key","Windows could not update the saved key.",parent=win)
+                self.session_key=(sid,entered) if entered and not remember.get() else None
+            elif sid!=self.cfg["steamid"]:
+                self.session_key=None
             if self.cfg["steamid"] and c["steamid"]!=self.cfg["steamid"]:
                 self.data.update(games={},pending=[],done=[],errors={})
             c["review"] = self.cfg.get("review",False) and c["dll"]==self.cfg["dll"]
@@ -2416,7 +2548,10 @@ class App:
                 self.restore_cards()
             self.save()
             self.refresh()
+            all_pages=full.get()
             win.destroy()
+            if action=="library": self.fetch_library(key)
+            elif action in ("cards","login"): self.fetch_cards(all_pages,action=="login")
         actions=bar(win)
         label(actions,"Steam Queue  "+VERSION,10,MUTED,True)
         button(actions,"Save settings",apply,True,"right")
@@ -2424,7 +2559,14 @@ class App:
         cancel.config(cursor="hand2",takefocus=True,padx=px(16))
         for event in ("<Button-1>","<Return>","<space>"):
             cancel.bind(event,lambda e:win.destroy())
-        win.bind("<Return>",lambda e:apply() if isinstance(e.widget,tk.Entry) else None)
+        win.bind("<Return>",lambda e:apply("library" if e.widget is key_entry else None) if isinstance(e.widget,tk.Entry) else None)
+        win.update_idletasks()
+        win.position_settings()
+        win.deiconify()
+        win.grab_set()
+        win.after_idle(lambda:dark_title(win))
+        if library:
+            (fields["steamid"] if not sid_var.get() else key_entry or tabs[steam]).focus_set()
 
     def restore_cards(self):
         self.drops={}
@@ -2458,6 +2600,14 @@ class App:
     def scan_info(self):
         return self.data.get("badge_history",{}).get(self.cfg.get("steamid",""),{})
 
+    def update_scan_note(self):
+        info=self.scan_info()
+        scope="All pages" if info.get("full") else "Page 1"
+        age=scan_age(info.get("time"),time.time())
+        text=scope+("   •   Last scan "+age if age else "")
+        if self.scan_note.cget("text")!=text:
+            self.scan_note.config(text=text)
+
     def rescan_cards(self):
         self.fetch_cards(self.scan_info().get("full",False))
 
@@ -2465,7 +2615,7 @@ class App:
         if self.running or self.loading:
             return
         if not self.cfg["steamid"]:
-            messagebox.showinfo("Steam ID","Save your 17-digit Steam ID in Settings before fetching cards.")
+            messagebox.showinfo("Steam ID","Save your 17-digit Steam ID in Settings before scanning cards.")
             return self.settings()
         self.stop_login_probe()
         if login: self.disconnect_cards()
@@ -2504,7 +2654,7 @@ class App:
             self.login_state("Signed In","#86D9AD")
             self.bridge.deadline=None
             self.card_scan=False
-            self.finish("Steam signed in. Choose Re-scan to update your cards.")
+            self.finish("Steam signed in. Choose Rescan to update your cards.")
             return
         if kind in ("badges","count"): self.login_state("Signed In","#86D9AD")
         if kind=="login":
@@ -2580,7 +2730,7 @@ class App:
             except OSError:
                 account=None
             if isinstance(account,int) and str(76561197960265728+account)!=self.cfg["steamid"]:
-                return self.end_cards("Sign in to the same Steam account on desktop and in Steam Queue, then fetch again.")
+                return self.end_cards("Sign in to the same Steam account on desktop and in Steam Queue, then scan again.")
         self.waiting_count=False
         self.bridge.deadline=None
         a=self.active
@@ -2622,7 +2772,7 @@ class App:
 
     def start_cards(self):
         if not self.drops:
-            return self.get()
+            return self.settings(library=True)
         if not self.library_ready():
             return
         self.stop_login_probe()
@@ -2651,7 +2801,7 @@ class App:
     def next_card(self):
         self.active=None
         if not self.card_list:
-            return self.end_cards("Steam confirmed zero drops for all scanned games." if not self.drops else "Some games failed. Re-scan to retry." if self.card_errors else "Finished. Excluded beta games remain in Cards.")
+            return self.end_cards("Steam confirmed zero drops for all scanned games." if not self.drops else "Some games failed. Rescan to retry." if self.card_errors else "Finished. Excluded beta games remain in Cards.")
         self.active=self.card_list.pop(0)
         self.began=None
         self.refresh()
@@ -2698,6 +2848,7 @@ class App:
     def card_tick(self):
         if self.exiting: return
         try:
+            if self.view=="Cards": self.update_scan_note()
             self.poll_login_probe()
             while self.bridge and not self.bridge.inbox.empty():
                 self.card_event(self.bridge.inbox.get_nowait())
@@ -2732,74 +2883,10 @@ class App:
                 if not self.waiting_count and now>=self.check_at:
                     self.request_count()
         except (ValueError,KeyError,TypeError,OSError,OverflowError):
-            self.end_cards("Unable to verify card drops. Check Steam and fetch again.")
+            self.end_cards("Unable to verify card drops. Check Steam and scan again.")
         finally:
             if not self.exiting:
                 self.card_timer=self.r.after(500,self.card_tick)
-
-    def get(self):
-        if not self.cfg["steamid"]:
-            messagebox.showinfo("Steam ID required","Enter your 17-digit Steam ID in Settings, save it and click Fetch games again.")
-            return self.settings()
-        win = self.dialog("Fetch Steam library")
-        import webbrowser
-        sid=self.cfg["steamid"]
-        header=bar(win)
-        label(header,f"Steam ID  {sid}",10,WHITE,True)
-        api=label(header,"Get Steam Web API key ↗",10,GOLD,True,"right")
-        api.config(cursor="hand2",takefocus=1)
-        for event in ("<Button-1>","<Return>","<space>"):
-            api.bind(event,lambda e:(webbrowser.open("https://steamcommunity.com/dev/apikey"),"break")[1])
-        field = entry(bar(win,pady=10),width=48,show="•")
-        field.pack_configure(fill="x",expand=True,padx=0)
-        field.focus_set()
-        remember=tk.BooleanVar(win,value=os.name=="nt")
-        options=bar(win)
-        choice=checkbox(options,"Remember key for this Windows user",remember)
-        choice.pack(side="left")
-        if os.name!="nt": choice.config(state="disabled")
-        def forget():
-            try:
-                save_key(sid,None)
-            except OSError:
-                return messagebox.showerror("API key","Could not delete the saved key.",parent=win)
-            field.delete(0,"end")
-            remember.set(False)
-            remove.pack_forget()
-        if os.name=="nt" and key_path(sid).exists():
-            remove=button(options,"Forget key",forget,side="right")
-            try:
-                field.insert(0,protect_key(key_path(sid).read_bytes(),False).decode("ascii"))
-            except (OSError,ValueError):
-                label(bar(win),"Saved key unavailable. Enter a new key or forget the old one.",10,GOLD)
-        def submit():
-            key = field.get().strip()
-            if not re.fullmatch("[a-fA-F0-9]{32}",key):
-                return messagebox.showerror("Invalid key","Paste the 32-character Steam Web API key.",parent=win)
-            if os.name=="nt" and not remember.get():
-                try:
-                    save_key(sid,None)
-                except OSError:
-                    return messagebox.showerror("API key","Could not delete the saved key.",parent=win)
-            self.key_to_save=key if remember.get() else None
-            win.destroy()
-            self.fetch_library(key)
-        button(bar(win,pady=(12,0)),"Fetch library",submit,True,"right")
-        cards_header=bar(win,pady=(15,4))
-        label(cards_header,"Trading cards",11,GOLD,True)
-        label(cards_header,"In-app Steam sign-in",10,MUTED,True,"right")
-        label(bar(win),"Fetch cards reuses your saved sign-in for this Steam ID.",10)
-        label(bar(win),"If prompted, approve the QR code with Steam Mobile.",10,MUTED)
-        full=tk.BooleanVar(win,value=self.scan_info().get("full",False))
-        checkbox(win,"Scan all badge pages",full).pack(anchor="w",pady=px(6))
-        buttons=bar(win,pady=10)
-        def scan(login=False):
-            all_pages=full.get()
-            win.destroy()
-            self.fetch_cards(all_pages,login)
-        button(buttons,"Steam QR sign-in",lambda:scan(True))
-        button(buttons,"Fetch cards",scan,True,"right")
-        field.bind("<Return>",lambda e:submit())
 
     def receive(self):
         try:
@@ -2813,7 +2900,7 @@ class App:
             try:
                 save_key(self.cfg["steamid"],key)
             except OSError:
-                messagebox.showwarning("API key","Library fetched. Windows could not save the key securely.")
+                messagebox.showwarning("API key","Library scanned. Windows could not save the key securely.")
         if err:
             self.status.config(text=err)
             self.refresh()
@@ -2833,7 +2920,7 @@ class App:
         action="Stop" if self.running else "Start"
         cards=self.view=="Cards"
         if cards and not self.running and not (self.bridge and self.drops):
-            action="Resume" if self.drops else "Fetch cards"
+            action="Resume" if self.drops else "Scan cards"
         enabled=cards or self.running or self.selected_only.get() or bool(self.queue_size)
         blocked=self.loading or self.stopping or self.exiting or not enabled
         self.mode.config(state="disabled" if cards or self.running or self.loading else "normal")
@@ -3005,12 +3092,15 @@ class App:
                     proc.kill()
                 elif j["began"] is not None:
                     if not j["seconds"]:
-                        if self.tree.exists(a): self.tree.set(a,"Status","Running  •  Infinite")
+                        if j.get("display_left")!=0 and self.tree.exists(a):
+                            self.tree.set(a,"Status","Running  •  Infinite")
+                            j["display_left"]=0
                         continue
                     left = max(0,j["seconds"]-int(now-j["began"]))
                     fraction += min(1,(now-j["began"])/j["seconds"])
-                    if self.tree.exists(a):
+                    if left!=j.get("display_left") and self.tree.exists(a):
                         self.tree.set(a,"Status",f"Running  {left//60}:{left%60:02}")
+                        j["display_left"]=left
                 continue
             del self.jobs[a]
             if code==0 and (folder/"finished").exists() and (folder/"ready").exists():
@@ -3094,7 +3184,7 @@ class App:
 
     def stop(self):
         if self.card_scan or self.farming:
-            return self.end_cards("Card session stopped. Fetch again to refresh remaining drops.")
+            return self.end_cards("Card session stopped. Scan again to refresh remaining drops.")
         if not self.running or self.stopping:
             return
         if not self.jobs:
