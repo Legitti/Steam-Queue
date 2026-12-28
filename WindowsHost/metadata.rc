@@ -1,0 +1,28 @@
+#include <windows.h>
+1 ICON "SteamQueue.ico"
+1 VERSIONINFO
+FILEVERSION 1,3,0,0
+PRODUCTVERSION 1,3,0,0
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "CompanyName", "Legitti"
+   VALUE "FileDescription", "Steam Queue"
+   VALUE "FileVersion", "1.3.0"
+   VALUE "InternalName", "Steam Queue"
+   VALUE "OriginalFilename", "Steam Queue.exe"
+   VALUE "ProductName", "Steam Queue"
+   VALUE "ProductVersion", "1.3.0"
+   VALUE "Comments", "Steam Queue desktop application with embedded CPython 3.12"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

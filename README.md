@@ -1,10 +1,10 @@
-# Steam Queue v1.2.1
+# Steam Queue v1.3.0
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
-**[Download v1.2.1 for Windows x64](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.2.1.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
+**[Download v1.3.0 for Windows x64](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.3.0.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
 
-![Steam Queue with a sample library and three active timers](SteamQueue-preview.png?v=1.2.1)
+![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.0)
 
 **Upgrading from an earlier version?** Exit the old copy from its tray menu before opening the new EXE. If startup was enabled, disable it in the old copy first and enable it again in the new copy. Your saved queue and settings carry over.
 
@@ -22,19 +22,24 @@ The gold bar and percentage show progress through the current game or batch. The
 
 Steam Queue attempts to report games as running without launching the games themselves. Automated idling may violate Steam rules. **Completed** means a local timer finished. Refresh your library to check credited minutes. Steam may not credit every session.
 
+## Library and queue
+
+- **Refresh Games** updates the library and playtime using your saved Web API key. If needed, enter the key and choose **Fetch Library**. Card scanning is separate.
+- Click a column heading to sort, then click again to reverse. Sorting affects the view. **Queue Visible** adds new games in the displayed order.
+- Search for a name, AppID, or playtime. Try `0m`, `<30m`, `>=2h`, or `minutes=90`. In Cards, time searches use library playtime when available.
+- **Exclude Betas** hides titles containing Beta, Playtest, or Public Test Server and skips them in timed and card runs. The filter uses the title and can miss unmarked test builds or match unrelated names. Excluded games stay saved.
+- **Stop After Batch** finishes the current timers and keeps the remaining games queued. **Stop** interrupts immediately. The elapsed clock includes gaps. The batch bar follows the longest remaining timer, while the overall percentage includes progress across all games.
+
 ## Trading cards
 
-![Cards view showing sample data](SteamQueue-cards.png)
+![Cards with sample remaining drops](SteamQueue-cards.png)
 
-1. [Download Card Helper](downloads/SteamQueue-CardHelper.zip?raw=true) and extract it to a permanent folder. In your default browser, open `chrome://extensions` or `edge://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
-2. Sign in to the same account in the Steam desktop client and Steam Community in that browser. Save your 17-digit Steam ID in **Settings**.
-3. Choose **Fetch games → Fetch cards**. Leave the Badges tab open and awake. The helper reads badge pages in English and lists games with remaining drops. This scan does not require a Web API key.
-4. Review **Cards** and press **Start**. The app checks each game before starting it, then about every two minutes. It removes the game from Cards when Steam reports zero remaining drops. The bar tracks drops across the scan. Timed queue settings and history are separate.
-5. **Stop** ends the session. Fetch again after stopping, losing the connection, or seeing a Steam error. An unreadable count never counts as zero.
+1. Install the [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if needed. Use Windows x64 with .NET Framework 4.8. Remove the old Card Helper extension.
+2. Save your 17-digit Steam ID in **Settings**. Choose **Steam Login** to check the embedded session. If prompted, use Steam Mobile to scan the QR code. Check the Steam domain, device and location before approving. The status shows the last check for the embedded account, independently of the Steam desktop client.
+3. Choose **Cards → Re-scan**. For a full scan, choose **Fetch Games**, enable **Scan all badge pages**, then choose **Fetch Cards**. The first scan defaults to page one. Re-scan remembers the most recent successful scope and time for each account.
+4. **Start** or **Resume** checks the saved games and rechecks about every two minutes. A verified zero removes the game. Steam controls eligibility and timing. A game can run indefinitely if the count stays unchanged.
 
-**Account risk** — Automated idling may violate Steam rules. Steam controls eligibility and timing. An unchanged count can keep a game running indefinitely. The helper needs an existing browser sign-in. It sends game IDs, titles, counts and scan status to a temporary listener on this PC. It does not send cookies or passwords to Steam Queue. [Review the extension source](CardHelper/).
-
-The scan and worker flow was tested with simulated Steam responses. Live card awards have not been verified.
+WebView2 keeps a local profile per Steam ID. Steam can require fresh approval. To clear a profile, use **Fetch Games → Steam QR Sign-in → Clear Login**. See [card setup](Card-Setup.txt). Card scans use Steam Community without an API key. Native Windows QR sign-in, session persistence and live card awards have not been verified. Tests used simulated Steam responses and Wine.
 
 ## Settings
 
@@ -55,7 +60,7 @@ The header, title bar, Settings and tray tooltip show the running version. If an
 
 ## Build and credits
 
-The included NSIS script targets a 64-bit Unicode build. Place a clean Windows x64 CPython runtime with Tcl/Tk, standard library, DLLs and licenses in `pywin/` beside the script. The release uses Python 3.12.10 and NSIS 3.11. Run `makensis SteamQueue.nsi` from this directory.
+See the [Windows host](WindowsHost/README.txt) and [SteamView build notes](SteamView/BUILD.txt) for the bundled helpers. The included NSIS script targets a 64-bit Unicode build. Place a clean Windows x64 CPython runtime with Tcl/Tk, standard library, DLLs and licenses in `pywin/` beside the script. The release uses Python 3.12.10 and NSIS 3.11. Run `makensis SteamQueue.nsi` from this directory.
 
 [Comfortaa](https://github.com/google/fonts/tree/main/ofl/comfortaa) and [Quicksand](https://github.com/google/fonts/tree/main/ofl/quicksand) are included under the SIL Open Font License. License texts are embedded in the Python source. [Font Awesome Free 6.7.2](https://fontawesome.com/) icons by Fonticons, Inc. were recolored and rasterized under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

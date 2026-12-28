@@ -1,0 +1,21 @@
+The source archive includes a prebuilt Windows x64 SteamView helper to run alongside
+SteamQueue.py. It requires the .NET Framework 4.8 and WebView2 Evergreen Runtime.
+Keep the SteamView directory next to SteamQueue.py.
+
+Microsoft.Web.WebView2 version 1.0.2903.40 is from Microsoft's NuGet package.
+The redistributables are lib/net462/Microsoft.Web.WebView2.Core.dll,
+lib/net462/Microsoft.Web.WebView2.WinForms.dll and build/native/x64/WebView2Loader.dll.
+See LICENSE.txt and NOTICE.txt in this directory.
+
+To rebuild from a Visual Studio Developer Command Prompt in the SteamView folder, run
+csc /target:winexe /platform:x64 /win32icon:..\SteamQueue.ico /resource:read.js,read.js /r:System.Windows.Forms.dll,System.Drawing.dll,System.Web.Extensions.dll,Microsoft.Web.WebView2.Core.dll,Microsoft.Web.WebView2.WinForms.dll /out:SteamView.exe SteamView.cs
+
+The packaged desktop launcher uses the supplied NSIS file with an x64 CPython 3.12
+Windows installation including Tk in pywin next to SteamQueue.nsi. Run makensis SteamQueue.nsi.
+
+QR compatibility fix for v1.3.0
+Compile against Microsoft .NET Framework 4.8 reference assemblies. For cross-builds
+use Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3, build/.NETFramework/v4.8,
+with -nostdlib -noconfig and explicit references to mscorlib.dll, System.dll,
+System.Core.dll, System.Windows.Forms.dll, System.Drawing.dll and System.Web.Extensions.dll.
+Avoid compiling against the host Mono runtime libraries, which expose additional APIs.
