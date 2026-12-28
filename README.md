@@ -1,14 +1,22 @@
-# Steam Queue v1.3.0
+# Steam Queue v1.3.2
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
-**[Download v1.3.0 for Windows x64](https://github.com/Legitti/Steam-Queue/raw/refs/heads/main/downloads/SteamQueue-1.3.0.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
+**[Download v1.3.2 for Windows x64](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.2/downloads/SteamQueue-1.3.2.exe)** · [Releases](https://github.com/Legitti/Steam-Queue/releases) · [Python source](SteamQueue.py)
 
-![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.0)
+![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.2)
 
 **Upgrading from an earlier version?** Exit the old copy from its tray menu before opening the new EXE. If startup was enabled, disable it in the old copy first and enable it again in the new copy. Your saved queue and settings carry over.
 
 **Security notice** — A Windows Defender detection was reported for the earlier v1.2 executable. The cause remains unverified. This build is unsigned. If Defender flags it, leave it quarantined and report the detection. [SHA-256 checksums](downloads/SHA256SUMS.txt) identify the files and cannot determine safety.
+
+## New in v1.3.2
+
+Drag the title, stats, status bar or empty space to move the window. Windows now handles the move so the frame and contents stay together. The app also improves text and icon rendering at 125% scaling.
+
+Steam Queue checks GitHub at startup. Open **Updates & Patch Notes** to review changes and download a new EXE. The app checks the download against the tagged SHA-256 list. Installation is manual. Stable builds check for stable releases.
+
+![Steam Queue update window](SteamQueue-updates.png)
 
 ## Getting started
 
@@ -51,7 +59,7 @@ The header, title bar, Settings and tray tooltip show the running version. If an
 
 ## Controls and storage
 
-- Adjust the duration range, gap between batches, simultaneous games, and run limit in **Settings**. Equal minimum and maximum times give a fixed duration.
+- Adjust the duration range, gap between batches, simultaneous games, and run limit in **Settings**. Equal minimum and maximum times give a fixed duration. Setting either time to zero runs the batch until you stop it. A run limit of zero (∞) removes the cap on game count.
 - **Quit**, **Ctrl+Q**, and **Exit Steam Queue** in the tray menu close the app and stop its workers. Interrupted games remain queued.
 - **Close to tray** hides the app without stopping the queue. **X** hides the window by default. Turn off **Close to system tray** in Settings to have X exit. Launching the same version again brings back the existing window.
 - The app reads the system DPI at launch and sizes the controls to fit the available screen. Restart after changing display scaling. The screenshot above uses sample data on a 200% test display.

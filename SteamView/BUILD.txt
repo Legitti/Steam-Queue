@@ -8,12 +8,12 @@ lib/net462/Microsoft.Web.WebView2.WinForms.dll and build/native/x64/WebView2Load
 See LICENSE.txt and NOTICE.txt in this directory.
 
 To rebuild from a Visual Studio Developer Command Prompt in the SteamView folder, run
-csc /target:winexe /platform:x64 /win32icon:..\SteamQueue.ico /resource:read.js,read.js /r:System.Windows.Forms.dll,System.Drawing.dll,System.Web.Extensions.dll,Microsoft.Web.WebView2.Core.dll,Microsoft.Web.WebView2.WinForms.dll /out:SteamView.exe SteamView.cs
+csc /target:winexe /platform:x64 /win32manifest:..\WindowsHost\dpi.manifest /win32icon:..\SteamQueue.ico /resource:read.js,read.js /r:System.Windows.Forms.dll,System.Drawing.dll,System.Web.Extensions.dll,Microsoft.Web.WebView2.Core.dll,Microsoft.Web.WebView2.WinForms.dll /out:SteamView.exe SteamView.cs
 
 The packaged desktop launcher uses the supplied NSIS file with an x64 CPython 3.12
 Windows installation including Tk in pywin next to SteamQueue.nsi. Run makensis SteamQueue.nsi.
 
-QR compatibility fix for v1.3.0
+QR compatibility fix for v1.3.2
 Compile against Microsoft .NET Framework 4.8 reference assemblies. For cross-builds
 use Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3, build/.NETFramework/v4.8,
 with -nostdlib -noconfig and explicit references to mscorlib.dll, System.dll,

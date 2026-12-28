@@ -36,12 +36,41 @@ sealed class SteamView : Form {
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new SteamView(args[0]));
     }
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool ReleaseCapture();
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern IntPtr SendMessage(IntPtr handle,int message,IntPtr w,IntPtr l);
+
+    Control LoginHeader() {
+        var row=new Panel { Dock=DockStyle.Top,Height=46,Padding=new Padding(14,6,12,4),BackColor=Color.Black };
+        var domain=new Label { Dock=DockStyle.Fill,Text=Text,TextAlign=ContentAlignment.MiddleLeft,
+            Font=new Font(Font,FontStyle.Bold),ForeColor=Color.FromArgb(249,180,32) };
+        TextChanged+=(o,e)=>domain.Text=Text;
+        domain.MouseDown+=(o,e)=>{
+            if(e.Button!=MouseButtons.Left) return;
+            ReleaseCapture();
+            SendMessage(Handle,0xA1,new IntPtr(2),IntPtr.Zero);
+        };
+        var exit=new Button { Dock=DockStyle.Right,Width=38,Text="×",AccessibleName="Close",
+            FlatStyle=FlatStyle.Flat,ForeColor=Color.White,BackColor=Color.FromArgb(16,16,16),
+            Font=new Font("Segoe UI",15) };
+        exit.FlatAppearance.BorderSize=0;
+        exit.FlatAppearance.MouseOverBackColor=Color.FromArgb(64,27,26);
+        exit.Click+=(o,e)=>Close();
+        row.Controls.Add(domain);
+        row.Controls.Add(exit);
+        return row;
+    }
     SteamView(string id) {
+        SuspendLayout();
+        AutoScaleDimensions=new SizeF(96,96);
+        AutoScaleMode=AutoScaleMode.Dpi;
         sid=id;
         Text="Steam Queue • Steam Community";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition=FormStartPosition.CenterScreen;
-        Size=new Size(540,570);
+        FormBorderStyle=FormBorderStyle.None;
+        Size=new Size(570,620);
         MinimumSize=new Size(480,500);
         BackColor=Color.Black;
         Font=new Font("Segoe UI",10);
@@ -53,7 +82,7 @@ sealed class SteamView : Form {
         next.Text="Retry";
         reset.Text="Clear Login";
         foreach(var b in new[]{next,reset}) {
-            b.Dock=DockStyle.Right; b.Width=100; b.FlatStyle=FlatStyle.Flat;
+            b.Dock=DockStyle.Right; b.Width=100; b.FlatStyle=FlatStyle.Flat; b.FlatAppearance.BorderSize=0;
             b.BackColor=Color.FromArgb(249,180,32); b.ForeColor=Color.Black;
             b.Enabled=false;
         }
@@ -73,10 +102,11 @@ sealed class SteamView : Form {
         var cover=new Label { Name="cover",Dock=DockStyle.Fill,BackColor=Color.Black,
             ForeColor=Color.White,TextAlign=ContentAlignment.MiddleCenter,Text="Checking Steam sign-in…" };
         Controls.Add(cover);
-        Controls.Add(view); Controls.Add(bar);
+        Controls.Add(view); Controls.Add(bar); Controls.Add(LoginHeader());
         FormClosing+=CloseProfile;
         cover.BringToFront();
         Shown+=Initialize;
+        ResumeLayout(true);
     }
     // Let WebView2 finish writing the per-account profile before the parent
     // closes its Windows job. Keep shutdown bounded if the runtime stalls.
