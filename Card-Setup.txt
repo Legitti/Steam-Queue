@@ -1,4 +1,4 @@
-Steam Queue v1.3.8 • In-app Steam sign-in
+Steam Queue v1.4.0 • In-app Steam sign-in
 
 Requirements
 Windows 10 or 11 x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime.
@@ -7,22 +7,24 @@ If necessary, get the Evergreen Runtime from Microsoft at
 https://developer.microsoft.com/microsoft-edge/webview2/
 The old Card Helper extension is no longer used and can be removed.
 
-1. Quit the old Steam Queue from its tray menu. Check for the v1.3.8 badge.
+1. Quit the old Steam Queue from its tray menu. Check for the v1.4.0 badge.
 2. Open the new EXE. Save your 17-digit Steam ID in Settings and review your Steamworks DLL.
    Use the same account in the Steam desktop client and Steam Queue.
    On startup, Steam Queue checks the saved Steam Community session in the background.
    If you see Sign In Needed or Wrong Account, choose Steam Login. Check Failed or Timed Out means
    the session could not be verified. Check your connection and WebView2 runtime.
-3. Open Settings > Steam Library and choose Steam QR Sign-in under Trading cards. For a full scan, check
-   Scan all badge pages first. By default the app checks page 1 only.
-4. Scan the QR code on Steam's official page with Steam Mobile. Verify the device and
-   location in Steam Mobile before approving. The scan continues automatically.
-   Keep Remember me enabled if Steam offers it on your personal computer.
-   Use Steam Login on the main screen to check sign-in without scanning.
+3. Choose Steam Login in the main window. If prompted, scan the QR code on Steam's
+   page with Steam Mobile. Verify the device and location before approving.
+   A green check shows a verified session. The account button shows the Steam display
+   name when available. Steam Queue loads the public avatar from Steam's CDN and
+   can request the public profile by Steam ID. Profile details are held in memory.
+   A clock means checking, a minus means signed out or unchecked, and ! means an error.
+4. Open Cards and choose Rescan. For a full scan, open Settings > Steam Library,
+   enable Scan all badge pages, then choose Scan Cards. Both use the same sign-in.
 5. The Steam view hides once the scan succeeds. Review Cards and press Start.
    Scan cards uses the existing in-app session and prompts for sign-in if needed.
    No Web API key is required for cards. For games and playtime, open Settings > Steam Library
-   and enter your Steam Web API key. Scan Games and Refresh Games reuse the saved key.
+   and enter your Steam Web API key. Scan Games reuses the saved key to refresh your library.
    Change Key or Forget Key lets you manage it without displaying the saved value.
 6. After restarting, select Cards and click Rescan. This checks the saved Steam
    sign-in first and repeats the last successful scan's page selection. To change
@@ -35,7 +37,7 @@ The old Card Helper extension is no longer used and can be removed.
 
 Steam Queue stores the embedded WebView2 profile for each Steam ID under
 %LOCALAPPDATA%\SteamQueue\SteamView. WebView2 manages the session. Steam Queue does
-not import your external browser cookies. Use Steam QR sign-in > Clear Login to
+not import your external browser cookies. Use Clear Login in the Steam sign-in window to
 clear this profile's browsing data. This does not revoke other Steam sessions.
 Saved card lists and counts remain in %LOCALAPPDATA%\SteamQueue\progress.json.
 A successful new scan replaces the saved list for that account.
@@ -43,3 +45,5 @@ A successful new scan replaces the saved list for that account.
 This is an unsigned release. An earlier build had an unresolved Defender report.
 Leave flagged files quarantined. Automated idling can violate Steam rules.
 Live Steam login and native Windows WebView2 behavior have not been verified.
+
+Python source users should install the packages in requirements.txt for avatar support.

@@ -323,6 +323,21 @@ sealed class SteamView : Form {
             account=(76561197960265728UL+local).ToString();
         return Regex.IsMatch(account,@"^[0-9]{17}$")?account:"";
     }
+    // Only called after verifying the signed-in Steam ID. Never read credentials.
+    async Task<Dictionary<string,string>> Profile(ulong id) {
+        try {
+            string result=await core.ExecuteScriptAsync(@"(()=>{
+                if(location.origin!=='https://steamcommunity.com') return null;
+                const p=window.g_rgProfileData;
+                const name=(p && String(p.steamid)==='"+sid+@"' && p.personaname) ||
+                    document.querySelector('.actual_persona_name, .profile_small_header_name a')?.textContent || '';
+                const image=document.querySelector('.playerAvatarAutoSizeInner img[src*=avatars], .profile_small_header_texture .playerAvatar img, .user_avatar img, #global_actions .playerAvatar img');
+                return {name:String(name).trim().slice(0,128),avatar:image?.src || ''};
+            })()");
+            if(!closing && navigation==id) return json.Deserialize<Dictionary<string,string>>(result);
+        } catch { /* Missing profile details should never block sign-in. */ }
+        return null;
+    }
     async Task CheckViewer(ulong id) {
         bool interactive=login;
         for(int i=0;i<(interactive?600:6);i++){
@@ -333,10 +348,12 @@ sealed class SteamView : Form {
                 if(account!=sid){ ShowLogin(true); return; }
                 watchdog.Stop();
                 if(parts[0]!="auth"){ NavigateTarget(); return; }
+                var profile=await Profile(id);
+                if(closing || !busy || navigation!=id || login!=interactive) return;
                 busy=false;
                 login=false;
                 Hide();
-                Send(new {type="authenticated"});
+                Send(new {type="authenticated",profile});
                 return;
             }
             await Task.Delay(interactive?900:350);
@@ -379,6 +396,8 @@ sealed class SteamView : Form {
             string kind=(string)data["type"];
             if(kind=="login" || kind=="wrong") { ShowLogin(kind=="wrong"); return; }
             if(kind!="badges" && kind!="count") { Fail("Steam did not show readable drop counts. Check your account and retry."); return; }
+            if(kind=="badges" && parts[1]=="1") data["profile"]=await Profile(e.NavigationId);
+            if(closing || navigation!=e.NavigationId || login) return;
             busy=false;
             Hide();
             Send(data);

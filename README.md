@@ -2,28 +2,29 @@
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
-**Latest stable release · [v1.3.8 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.3.8)**
+**Latest stable release · [v1.4.0 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.4.0)**
 
-[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.8/downloads/SteamQueue-1.3.8.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.8/downloads/SteamQueue-1.3.8-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.8/downloads/SteamQueue-1.3.8-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.3.8/downloads/SHA256SUMS.txt)
+[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.0/downloads/SteamQueue-1.4.0.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.0/downloads/SteamQueue-1.4.0-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.0/downloads/SteamQueue-1.4.0-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.4.0/downloads/SHA256SUMS.txt)
 
-![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.8)
+![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.4.0)
 
-## New in v1.3.8
+## New in v1.4.0
 
-### Steam Login
-- Steam Queue now shows Steam’s own sign-in page inside the app. You can scan its live QR code with Steam Mobile or use another sign-in option Steam offers.
-- If the page stalls, choose Retry. Check the device and location before approving a sign-in.
-- Game Details now explains how to reconnect to the Steam desktop client if a game cannot start.
+### Steam profile
+- Steam Login now lives in the main window. The account button shows your display name and a green check when Steam verifies your session.
+- Your avatar appears beside your Steam ID and on the account button. Switching accounts clears the previous profile.
+- Card scans reuse your sign-in. Checking your account keeps the current tab and search in place.
 
-### Updates and dialogs
-- Patch notes scroll independently so the bottom buttons stay visible at 125% scaling.
-- Dialogs and inactive input fields use black borders. Focused fields retain their gold highlight.
+### Interface
+- The top stats bar has a black border around its straight edges and rounded corners.
+- Scan Games now refreshes your library and playtime. On the Cards tab, the same button becomes Rescan.
+- Patch notes use grouped bullet lists, with the version and update status on one line.
 
 ![Steam Queue update window](SteamQueue-updates.png)
 
 ## Getting started
 
-1. Save the unsigned EXE in a permanent folder. It includes Python and unpacks a temporary runtime when launched. Alternatively, run `python SteamQueue.py` with 64-bit Python 3.9 or later and Tkinter.
+1. Save the unsigned EXE in a permanent folder. It includes Python and unpacks a temporary runtime when launched. For avatar support when running from source, install `python -m pip install -r requirements.txt`. Run `python SteamQueue.py` with 64-bit Python 3.9 or later and Tkinter.
 2. Open Steam and sign in. In **Settings**, review the detected Steamworks DLL or select one from a trusted local installation. The app loads native code from this file.
 3. **Import Queue** beside **Export Queue** accepts one AppID per line, optionally followed by `# Game name`. To scan your Steam library, choose **Scan Games**. Enter your 17-digit Steam ID and [Steam Web API key](https://steamcommunity.com/dev/apikey) in **Settings → Steam Library**, then choose **Scan Library**. Windows saves the key using DPAPI by default. Uncheck **Remember key** for session-only use. Choose **Forget Key**, then **Save Settings** to delete it.
 4. Choose **Unplayed** and **Queue visible**, then press **Start** to run the queue with your configured concurrency. To run just the highlighted games, select rows with Ctrl or Shift, check **Selected only (32 max)**, and press **Start**. Both modes respect the run limit and optional shuffle.
@@ -35,7 +36,7 @@ Steam Queue attempts to report games as running without launching the games them
 
 ## Library and queue
 
-- **Refresh Games** updates the library and playtime using your saved Web API key. If needed, enter the key and choose **Scan Library**. Card scanning is separate.
+- **Scan Games** updates the library and playtime using your saved Web API key. If needed, enter the key and choose **Scan Library**. Card scanning is separate.
 - Click a column heading to sort, then click again to reverse. Sorting affects the view. **Queue Visible** adds new games in the displayed order.
 - Search for a name, AppID, or playtime. Try `0m`, `<30m`, `>=2h`, or `minutes=90`. In Cards, time searches use library playtime when available.
 - **Exclude Betas** hides titles containing Beta, Playtest, or Public Test Server and skips them in timed and card runs. The filter uses the title and can miss unmarked test builds or match unrelated names. Excluded games stay saved.
@@ -50,9 +51,12 @@ Steam Queue attempts to report games as running without launching the games them
 3. Choose **Cards → Rescan**. For a full scan, choose **Settings → Steam Library**, enable **Scan all badge pages**, then choose **Scan Cards**. The first scan defaults to page one. Rescan remembers the most recent successful scope and time for each account.
 4. **Start** or **Resume** checks the saved games and rechecks about every two minutes. A verified zero removes the game. Steam controls eligibility and timing. A game can run indefinitely if the count stays unchanged.
 
-WebView2 keeps a local profile per Steam ID. Steam can require fresh approval. To clear a profile, use **Settings → Steam Library → Steam QR Sign-in → Clear Login**. See [card setup](Card-Setup.txt). Card scans use Steam Community without an API key. Native Windows QR sign-in, session persistence and live card awards have not been verified. Tests used simulated Steam responses and Wine.
+WebView2 keeps a local profile per Steam ID. Steam can require fresh approval. To clear a profile, choose **Clear Login** in the Steam sign-in window. See [card setup](Card-Setup.txt). Card scans use Steam Community without an API key. Native Windows QR sign-in, session persistence and live card awards have not been verified. Tests used simulated Steam responses and Wine.
 
-## Settings
+## Profile and settings
+
+Steam Queue loads public profile details and avatar images from Steam after verifying the account. It keeps these details in memory. A clock marks a pending check, a minus marks an unchecked or signed-out session, and an exclamation mark signals a sign-in problem. Screenshots use a sample account and avatar.
+
 
 ![Steam Queue Settings with sample values](SteamQueue-settings.png)
 
@@ -71,7 +75,7 @@ The header, title bar, Settings and tray tooltip show the running version. If an
 
 ## Build and credits
 
-See the [Windows host](WindowsHost/README.txt) and [SteamView build notes](SteamView/BUILD.txt) for the bundled helpers. The included NSIS script targets a 64-bit Unicode build. Place a clean Windows x64 CPython runtime with Tcl/Tk, standard library, DLLs and licenses in `pywin/` beside the script. The release uses Python 3.12.10 and NSIS 3.11. Run `makensis SteamQueue.nsi` from this directory.
+See the [Windows host](WindowsHost/README.txt) and [SteamView build notes](SteamView/BUILD.txt) for the bundled helpers. The included NSIS script targets a 64-bit Unicode build. Place a clean Windows x64 CPython runtime with Tcl/Tk, standard library, DLLs and licenses in `pywin/` beside the script. The release uses Python 3.12.10 and NSIS 3.11. Install Pillow into the bundled runtime before packaging. Run `makensis SteamQueue.nsi` from this directory.
 
 [Comfortaa](https://github.com/google/fonts/tree/main/ofl/comfortaa) and [Quicksand](https://github.com/google/fonts/tree/main/ofl/quicksand) are included under the SIL Open Font License. License texts are embedded in the Python source. [Font Awesome Free 6.7.2](https://fontawesome.com/) icons by Fonticons, Inc. were recolored and rasterized under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
