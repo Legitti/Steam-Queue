@@ -6,7 +6,7 @@ import urllib.error
 import tkinter as tk
 from tkinter import ttk, filedialog
 
-VERSION="v1.3.6"
+VERSION="v1.3.8"
 FONT = "Segoe UI" if os.name=="nt" else "DejaVu Sans"
 
 TITLE_FONT=FONT
@@ -315,18 +315,10 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 REPO="Legitti/Steam-Queue"
 RELEASES="https://github.com/"+REPO+"/releases"
-LOCAL_NOTES="""## Queue
-Import Queue now sits beside Export Queue. Use Scan Games for your library and Rescan on the Cards tab.
-## Steam Library
-Manage your Steam Web API key and card scans in Settings. Scan Games and Refresh Games use your saved key automatically.
-## Window resizing
-The queue follows the window edges without a fixed delay. Releasing the resize grip refreshes the entire window.
-## Cards
-Rescan replaces Refresh Games on the Cards tab. The last scan shows how long ago it ran and disappears after 24 hours.
-## Updates
-Check your installed version and update status together. Long patch notes scroll independently of the controls.
-## Appearance
-Dark buttons have black borders and keep their gold keyboard focus highlight."""
+LOCAL_NOTES="""## Steam Login
+Steam’s sign-in page opens inside the app. Use its live QR code or other sign-in options. Retry is available if loading stalls.
+## Updates and dialogs
+Patch notes scroll above the buttons. Dialogs and inactive fields use black borders. Game details explains desktop Steam connection errors."""
 
 
 def scan_age(stamp,now):
@@ -724,7 +716,7 @@ def add_footer(parent,updates):
 def entry(parent, value="", width=18, **kw):
     w = tk.Entry(parent, bg=PANEL, fg=WHITE, insertbackground=GOLD, relief="flat",
                  selectbackground=GOLD, selectforeground=BLACK, width=width,
-                 font=(FONT,font_px(11)), highlightthickness=1,highlightbackground=EDGE,
+                 font=(FONT,font_px(11)), highlightthickness=1,highlightbackground=BLACK,
                  highlightcolor=GOLD, **kw)
     w.insert(0,str(value))
     w.pack(side="right",ipady=6,padx=4)
@@ -1031,7 +1023,7 @@ def rounded_entry(parent,value,width,icon=None,hint=None):
     def draw(event=None):
         w,h=box.winfo_width(),box.winfo_height()
         if min(w,h)<px(22): return
-        edge=FOCUS if field.focus_get()==field else EDGE
+        edge=FOCUS if field.focus_get()==field else BLACK
         box.back=rounded_image(box._root(),w,h,px(10),face,edge)
         box.delete("all")
         box.create_image(0,0,image=box.back,anchor="nw")
@@ -1287,7 +1279,8 @@ def dark_title(win):
 def window_header(win,header,close,main=False):
     """Use the app header as the caption while retaining native window management."""
     win.caption=header
-    win.configure(bd=0,relief="flat",highlightthickness=0,bg=BLACK)
+    win.configure(bd=0,relief="flat",highlightthickness=0 if main else px(2),
+                  highlightcolor=BLACK,highlightbackground=BLACK,bg=BLACK)
     def hwnd():
         return ctypes.c_void_p(int(str(win.wm_frame()),0))
     def frame(event=None):
@@ -1297,7 +1290,7 @@ def window_header(win,header,close,main=False):
         handle=hwnd()
         style=u.GetWindowLongW(handle,-16)
         # Tk's fixed-size dialogs can retain a raised edge after WS_CAPTION goes.
-        flat=getattr(win,"borderless",False)
+        flat=not main
         mask=0x00C00000 | (0x00040000 if flat else 0)
         ex=u.GetWindowLongW(handle,-20)
         edges=0x00020301  # static, client, window and modal edges
@@ -1754,7 +1747,12 @@ class App:
     def details(self,event):
         a = self.tree.identify_row(event.y)
         if a:
-            messagebox.showinfo("Game details",f"{self.data['games'][a][0]}\nAppID {a}\n"+(self.card_errors if self.view=="Cards" else self.data["errors"]).get(a,""))
+            error=(self.card_errors if self.view=="Cards" else self.data["errors"]).get(a,"")
+            if "cannot create ipc pipe" in error.lower():
+                error=("Steam Queue could not reach the Steam desktop client. Open Steam, sign in, "
+                       "and run both apps as the same Windows user with the same permissions. "
+                       "Then retry the game. Steam Community sign-in only covers card scans.\n\n"+error)
+            messagebox.showinfo("Game details",f"{self.data['games'][a][0]}\nAppID {a}\n{error}")
 
     def save(self):
         try:
@@ -2077,10 +2075,7 @@ class App:
     def dialog(self,title):
         win = tk.Toplevel(self.r,bg=BLACK,padx=px(22),pady=px(18))
         win.title(title)
-        win.borderless=(title=="Steam Queue Updates")
-        if win.borderless:
-            win.configure(bd=0,highlightthickness=0,relief="flat")
-            win.resizable(False,False)
+        win.resizable(False,False)
         win.transient(self.r)
         win.grab_set()
         def position():
@@ -2093,7 +2088,9 @@ class App:
                     self.positions.track(win,key,w,h,(x,y))
                 else:
                     win.geometry(f"+{x}+{y}")
-        if title=="Settings":
+        if title=="Steam Queue Updates":
+            win.position_updates=position
+        elif title=="Settings":
             win.position_settings=position
             win.withdraw()
         else:
@@ -2144,7 +2141,10 @@ class App:
     def updates(self):
         import webbrowser
         win=self.dialog("Steam Queue Updates")
-        width=px(514)
+        # Finalize the client area before Windows applies the rounded region.
+        # Only the notes viewport flexes, including during downloads.
+        win.withdraw()
+        width=px(550)
         def icon(widget,name):
             widget.config(image=self.r.symbols[name,False],compound="left",padx=px(7))
         # Reserve space for two lines so status changes do not move the controls.
@@ -2164,8 +2164,11 @@ class App:
         heading=bar(win,pady=(px(16),px(3)))
         title=label(heading,"Patch Notes",12,WHITE,True)
         icon(title,"list-ul")
-        frame=tk.Frame(win,bg=BLACK,width=width,height=px(230))
-        frame.pack(fill="x")
+        actions=bar(win,side="bottom",pady=(px(12),0))
+        meter=tk.Canvas(win,bg=BLACK,height=px(9),highlightthickness=0,bd=0)
+        meter.pack(side="bottom",fill="x",pady=(px(5),0))
+        frame=tk.Frame(win,bg=BLACK,width=width,height=1)
+        frame.pack(fill="both",expand=True)
         frame.pack_propagate(False)
         notes=tk.Text(frame,bg=BLACK,selectbackground=GOLD,selectforeground=BLACK,fg="#D6D2CA",
                       font=(FONT,font_px(10)),wrap="word",width=1,height=1,padx=px(5),
@@ -2175,24 +2178,11 @@ class App:
         notes.tag_configure("item",spacing1=px(2),spacing2=px(3),spacing3=px(3))
         notes.tag_configure("lead",foreground=WHITE,font=(FONT,font_px(10),"bold"))
         scroll=QueueScroll(frame,notes)
+        # Keep a narrow gutter so showing the thumb cannot change wrapping.
+        scroll.configure(width=px(12))
+        scroll.pack(side="right",fill="y")
         notes.configure(yscrollcommand=scroll.set)
         notes.pack(fill="both",expand=True)
-        def fit():
-            if not win.winfo_ismapped() or notes.winfo_width()<px(100):
-                win.after(50,fit)
-                return
-            scroll.pack_forget()
-            win.update_idletasks()
-            height=int(notes.tk.call(notes._w,"count","-update","-ypixels","1.0","end"))+px(10)
-            extra=win.winfo_reqheight()-frame.winfo_reqheight()
-            x,y=win.winfo_x(),win.winfo_y()
-            left,top,right,bottom=self.positions.work_area(win,x,y,win.winfo_width(),win.winfo_height())
-            cap=max(px(75),min(px(440),bottom-top-extra-px(52)))
-            frame.config(height=min(cap,max(px(95),height)))
-            if height>cap: scroll.pack(side="right",fill="y",before=notes)
-            win.update_idletasks()
-            target=max(top,min(y,bottom-win.winfo_reqheight()-px(18)))
-            if target!=y: win.geometry(f"+{x}+{target}")
         def display(text):
             notes.config(state="normal")
             notes.delete("1.0","end")
@@ -2209,18 +2199,14 @@ class App:
                     notes.insert("end",line,"item")
             notes.config(state="disabled")
             notes.yview_moveto(0)
-            win.after(40,fit)
+
         display(LOCAL_NOTES)
-        meter=tk.Canvas(win,bg=BLACK,height=px(9),highlightthickness=0)
         def paint(fraction):
             meter.delete("all")
             if not fraction:
-                meter.pack_forget()
                 return
-            meter.pack(fill="x",before=actions,pady=(0,px(6)))
             for v,color in ((1,EDGE),(fraction,GOLD)):
                 if v: meter.create_line(px(4),px(5),px(4)+v*(meter.winfo_width()-px(8)),px(5),width=px(6),capstyle="round",fill=color)
-        actions=bar(win,pady=(px(14),0))
         messages=queue.Queue()
         cancel=threading.Event()
         win.bind("<Destroy>",lambda e:cancel.set() if e.widget==win else None)
@@ -2299,6 +2285,16 @@ class App:
         button(actions,"GitHub",lambda:webbrowser.open(RELEASES))
         action=button(actions,"Check Again",check,True,"right")
         action.config(state="disabled")
+        win.update_idletasks()
+        x,y=self.positions.positions.get("updates",(self.r.winfo_rootx(),self.r.winfo_rooty()))
+        left,top,right,bottom=self.positions.work_area(win,x,y,width,px(574))
+        extra=win.winfo_reqheight()-frame.winfo_reqheight()
+        preferred=px(215 if len(LOCAL_NOTES)<320 and LOCAL_NOTES.count("\n")<6 else 330)
+        frame.configure(height=max(px(60),min(preferred,bottom-top-extra-px(48))))
+        win.update_idletasks()
+        win.position_updates()
+        win.deiconify()
+        win.grab_set()
         win.after(100,check,False)
 
 
@@ -2663,7 +2659,7 @@ class App:
                 return self.end_cards("Steam sign-in expired. Sign in again before resuming.")
             self.bridge.deadline=time.monotonic()+600
             self.status.config(text="Different Steam ID. Clear sign-in and use the account in Settings." if msg.get("wrong")
-                               else "Approve the QR sign-in in Steam Mobile. Steam Queue will continue automatically.")
+                               else "Sign in on Steam’s page. Verify the device before approving in Steam Mobile.")
             return
         if self.card_scan:
             if kind=="badges":

@@ -2,24 +2,22 @@
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
-**Latest stable release · [v1.3.6 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.3.6)**
+**Latest stable release · [v1.3.8 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.3.8)**
 
-[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.6/downloads/SteamQueue-1.3.6.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.6/downloads/SteamQueue-1.3.6-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.6/downloads/SteamQueue-1.3.6-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.3.6/downloads/SHA256SUMS.txt)
+[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.8/downloads/SteamQueue-1.3.8.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.8/downloads/SteamQueue-1.3.8-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.3.8/downloads/SteamQueue-1.3.8-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.3.8/downloads/SHA256SUMS.txt)
 
-![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.6)
+![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.3.8)
 
-## New in v1.3.6
+## New in v1.3.8
 
-### Queue and library
-- Import Queue now sits beside Export Queue. Use Scan Games to load games and playtime.
-- Settings → Steam Library brings together the Web API key and card scan controls. Saved keys stay hidden. Change Key opens a blank field.
+### Steam Login
+- Steam Queue now shows Steam’s own sign-in page inside the app. You can scan its live QR code with Steam Mobile or use another sign-in option Steam offers.
+- If the page stalls, choose Retry. Check the device and location before approving a sign-in.
+- Game Details now explains how to reconnect to the Steam desktop client if a game cannot start.
 
-### Cards
-- Rescan takes the place of Refresh Games on the Cards tab. For 24 hours after a scan, you can see how long ago it ran.
-
-### Window and updates
-- The queue follows the window edges during resizing. Dark buttons have black borders.
-- The redesigned update window keeps the installed version, status and patch notes together.
+### Updates and dialogs
+- Patch notes scroll independently so the bottom buttons stay visible at 125% scaling.
+- Dialogs and inactive input fields use black borders. Focused fields retain their gold highlight.
 
 ![Steam Queue update window](SteamQueue-updates.png)
 

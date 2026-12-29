@@ -11,17 +11,43 @@ using System.Collections.Generic;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
+sealed class DarkButton : Button {
+    protected override void OnPaint(PaintEventArgs e) {
+        var g=e.Graphics;
+        g.Clear(Color.Black);
+        g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        int d=Math.Min(Height-4,Math.Max(12,Height/2));
+        if(d<=0 || Width<=d+4) return;
+        bool hover=ClientRectangle.Contains(PointToClient(Cursor.Position));
+        using(var path=new System.Drawing.Drawing2D.GraphicsPath())
+        using(var fill=new SolidBrush(hover?FlatAppearance.MouseOverBackColor:BackColor)) {
+            path.AddArc(2,2,d,d,180,90);
+            path.AddArc(Width-d-2,2,d,d,270,90);
+            path.AddArc(Width-d-2,Height-d-2,d,d,0,90);
+            path.AddArc(2,Height-d-2,d,d,90,90);
+            path.CloseFigure();
+            g.FillPath(fill,path);
+            if(Focused && ShowFocusCues) g.DrawPath(Pens.Goldenrod,path);
+        }
+        TextRenderer.DrawText(g,Text,Font,ClientRectangle,ForeColor,
+            TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
+    }
+}
+
 sealed class SteamView : Form {
+    readonly System.Windows.Forms.Timer watchdog=new System.Windows.Forms.Timer {Interval=10000};
+    readonly Label cover=new Label { Dock=DockStyle.Fill,BackColor=Color.Black,
+        ForeColor=Color.White,TextAlign=ContentAlignment.MiddleCenter,Text="Opening Steam Community…" };
     readonly WebView2 view = new WebView2();
     readonly Label caption = new Label();
-    readonly Button next = new Button(), reset = new Button();
+    readonly Button next = new DarkButton(), reset = new DarkButton();
     readonly JavaScriptSerializer json = new JavaScriptSerializer();
     readonly string sid;
     const string Community = "https://steamcommunity.com";
     string[] parts;
     string target, suffix;
     bool login, closing, busy, statusOnly;
-    ulong navigation;
+    ulong navigation, watching;
     CoreWebView2 core;
     static readonly string reader = LoadReader();
     static string LoadReader() {
@@ -63,7 +89,7 @@ sealed class SteamView : Form {
             ReleaseCapture();
             SendMessage(Handle,0xA1,new IntPtr(2),IntPtr.Zero);
         };
-        var exit=new Button { Dock=DockStyle.Right,Width=38,Text="×",AccessibleName="Close",
+        var exit=new DarkButton { Dock=DockStyle.Right,Width=38,Text="×",AccessibleName="Close",
             FlatStyle=FlatStyle.Flat,ForeColor=Color.White,BackColor=Color.FromArgb(16,16,16),
             Font=new Font("Segoe UI",15) };
         exit.FlatAppearance.BorderSize=0;
@@ -82,11 +108,12 @@ sealed class SteamView : Form {
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.None;
-        Size=new Size(570,620);
-        MinimumSize=new Size(480,500);
+        Size=new Size(1000,760);
+        MinimumSize=new Size(480,420);
+        Padding=new Padding(2);
         BackColor=Color.Black;
         Font=new Font("Segoe UI",10);
-        var bar=new Panel { Dock=DockStyle.Top, Height=96, Padding=new Padding(14,10,14,10) };
+        var bar=new Panel { Dock=DockStyle.Bottom,Height=68,Padding=new Padding(16,12,16,12),BackColor=Color.Black };
         caption.Text="Opening Steam Community…";
         caption.ForeColor=Color.White;
         caption.Dock=DockStyle.Fill;
@@ -94,16 +121,25 @@ sealed class SteamView : Form {
         next.Text="Retry";
         reset.Text="Clear Login";
         foreach(var b in new[]{next,reset}) {
-            b.Dock=DockStyle.Right; b.Width=100; b.FlatStyle=FlatStyle.Flat; b.FlatAppearance.BorderSize=0;
+            b.Dock=DockStyle.Right; b.Width=122; b.FlatStyle=FlatStyle.Flat;
+            b.FlatAppearance.BorderSize=1; b.FlatAppearance.BorderColor=Color.Black;
             b.BackColor=Color.FromArgb(249,180,32); b.ForeColor=Color.Black;
-            b.Enabled=false;
+            b.Cursor=Cursors.Hand;
+            b.Visible=false;
         }
-        reset.BackColor=Color.FromArgb(32,32,32); reset.ForeColor=Color.White;
-        next.Click+=(o,e)=>{ if(login) NavigateTarget(); };
+        reset.BackColor=Color.FromArgb(31,31,31); reset.ForeColor=Color.White;
+        reset.FlatAppearance.MouseOverBackColor=Color.FromArgb(49,49,49);
+        next.FlatAppearance.MouseOverBackColor=Color.FromArgb(255,201,87);
+        next.Click+=(o,e)=>{ if(login) ShowLogin(false); };
         reset.Click+=async (o,e)=>{
             if (!login || closing) return;
-            reset.Enabled=next.Enabled=false;
+            login=false;
+            watchdog.Stop();
+            next.Visible=reset.Visible=false;
+            cover.Text="Clearing this account's local sign-in…";
+            cover.Visible=true;
             try {
+                core.Stop();
                 await core.Profile.ClearBrowsingDataAsync();
                 if(!closing) ShowLogin(false);
             } catch { Fail("Could not clear the local Steam sign-in."); }
@@ -111,12 +147,20 @@ sealed class SteamView : Form {
         bar.Controls.Add(caption); bar.Controls.Add(reset); bar.Controls.Add(next);
         view.Dock=DockStyle.Fill;
         view.DefaultBackgroundColor=Color.Black;
-        var cover=new Label { Name="cover",Dock=DockStyle.Fill,BackColor=Color.Black,
-            ForeColor=Color.White,TextAlign=ContentAlignment.MiddleCenter,Text="Checking Steam sign-in…" };
-        Controls.Add(cover);
-        Controls.Add(view); Controls.Add(bar); Controls.Add(LoginHeader());
+        var body=new Panel { Dock=DockStyle.Fill,BackColor=Color.Black };
+        body.Controls.Add(cover); body.Controls.Add(view);
+        Controls.Add(body); Controls.Add(bar); Controls.Add(LoginHeader());
         FormClosing+=CloseProfile;
-        cover.BringToFront();
+        watchdog.Tick+=(o,e)=>{
+            watchdog.Stop();
+            if(closing || !busy || statusOnly) return;
+            if(!login && parts[0]=="auth") ShowLogin(false);
+            else if(login) {
+                cover.Visible=false;
+                caption.Text="If Steam did not load, check your connection and choose Retry.";
+            } else Fail("Steam Community timed out. Check your connection and retry.");
+        };
+        FormClosed+=(o,e)=>watchdog.Dispose();
         Shown+=Initialize;
         ResumeLayout(true);
     }
@@ -155,12 +199,17 @@ sealed class SteamView : Form {
     }
     async void Initialize(object sender,EventArgs args) {
         try {
+            var area=Screen.FromControl(this).WorkingArea;
+            Size=new Size(Math.Min(Width,area.Width-32),Math.Min(Height,area.Height-32));
+            if(!statusOnly) CenterToScreen();
             var profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SteamQueue","SteamView",sid);
             var env=await CoreWebView2Environment.CreateAsync(null,profile);
             if(closing) return;
             await view.EnsureCoreWebView2Async(env);
             if(closing) return;
             core=view.CoreWebView2;
+            // Keep the desktop sign-in layout, including Steam's live QR panel.
+            view.ZoomFactor=Math.Max(.5,Math.Min(1,view.ClientSize.Width/(1040.0*DeviceDpi/96)));
             if(core.Profile.IsInPrivateModeEnabled) {
                 Fail("Steam sign-in requires a persistent WebView2 profile."); return;
             }
@@ -173,9 +222,21 @@ sealed class SteamView : Form {
             core.PermissionRequested+=(o,e)=>e.State=CoreWebView2PermissionState.Deny;
             core.NavigationStarting+=(o,e)=>{
                 if(!Allowed(e.Uri)) { e.Cancel=true; return; }
-                Controls["cover"].BringToFront();
+                cover.Visible=true;
                 navigation=e.NavigationId;
+                if(login){ watchdog.Stop(); watchdog.Interval=12000; watchdog.Start(); }
                 Text="Steam Queue • "+new Uri(e.Uri).GetLeftPart(UriPartial.Authority);
+            };
+            core.DOMContentLoaded+=async (o,e)=>{
+                if(closing || !busy || e.NavigationId!=navigation) return;
+                if(login) {
+                    RevealLogin();
+                    if(new Uri(core.Source).GetLeftPart(UriPartial.Authority)==Community) {
+                        watching=e.NavigationId;
+                        try { await CheckViewer(e.NavigationId); }
+                        catch { watching=0; }
+                    }
+                }
             };
             core.NavigationCompleted+=Loaded;
             core.ProcessFailed+=(o,e)=>{if(!closing) BeginInvoke(new Action(()=>Fail("Steam view stopped. Reopen Scan cards.")));};
@@ -215,101 +276,98 @@ sealed class SteamView : Form {
     }
     void NavigateTarget() {
         login=false;
-        Controls["cover"].BringToFront();
-        Controls["cover"].Text="Checking Steam Community…";
-        next.Enabled=reset.Enabled=false;
-        caption.Text="Steam Queue   /   Checking Steam Community…";
+        cover.Visible=true;
+        cover.Text="Checking Steam Community…";
+        next.Visible=reset.Visible=false;
+        caption.Text="Checking the saved sign-in for "+sid;
+        watchdog.Stop();
+        watchdog.Interval=parts[0]=="auth"?10000:40000;
+        watchdog.Start();
         try { core.Navigate(target); } catch { Fail("Cannot open Steam Community."); }
     }
+    void RevealLogin() {
+        watchdog.Stop();
+        cover.Visible=false;
+    }
     void ShowLogin(bool wrong) {
+        watchdog.Stop();
         if(statusOnly) {
             busy=false;
             Send(new {type="login",wrong});
             return;
         }
         login=true;
-        Controls["cover"].BringToFront();
-        Controls["cover"].Text="Loading Steam QR code…";
-        next.Enabled=reset.Enabled=true;
-        caption.Text=wrong?"Different account. Clear sign-in and use Steam ID "+sid+".":
+        watching=0;
+        cover.Visible=true;
+        cover.Text=wrong?"Use Clear Login to switch to "+sid+".":"Loading Steam sign-in…";
+        next.Visible=reset.Visible=true;
+        caption.Text=wrong?"Different account. Clear Login to switch.":
             "Scan with Steam Mobile. Verify the device and location before approving.";
         Show(); WindowState=FormWindowState.Normal; Activate();
         Send(new {type="login",wrong});
-        try { core.Navigate(Community+"/login/home/"); } catch { Fail("Cannot open Steam sign-in."); }
+        if(wrong) return;
+        watchdog.Interval=12000;
+        watchdog.Start();
+        try { core.Navigate(Community+"/login/home/?goto=my%2F"); }
+        catch { Fail("Cannot open Steam sign-in."); }
     }
-    // Keep the live QR in Steam's own document. No QR data leaves WebView2.
-    async Task FocusLogin(ulong id) {
-        const string focus=@"(()=>{
-          if(location.origin!=='https://steamcommunity.com') return 'waiting';
-          if(window.g_steamID) return String(window.g_steamID);
-          if(!location.pathname.startsWith('/login')) return 'waiting';
-          const qr=[...document.querySelectorAll('canvas,svg')].find(el=>{
-            const b=el.getBoundingClientRect();
-            return b.width>=120 && Math.abs(b.width-b.height)<5 &&
-              (el.closest('[class*=qrcode i],[class*=qr_code i],[class*=qrlogin i]') ||
-               el.tagName==='CANVAS' || el.querySelector('path[d]')?.getAttribute('d').length>1000);
-          });
-          if(!qr) return 'waiting';
-          if(!document.getElementById('sq-style')){
-            const style=document.createElement('style'); style.id='sq-style';
-            style.textContent='html,body{background:black!important;overflow:hidden!important} body *{visibility:hidden!important} #sq-code,#sq-code *{visibility:visible!important} #sq-code{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width: min(60vw,60vh)!important;height:min(60vw,60vh)!important;background:white!important;padding:16px!important;border-radius:16px!important;z-index:2147483647!important}';
-            document.head.append(style);
-          }
-          qr.id='sq-code';
-          for(let p=qr.parentElement;p;p=p.parentElement){
-            p.style.setProperty('transform','none','important');
-            p.style.setProperty('overflow','visible','important');
-          }
-          return 'qr';
-        })()";
-        for(int i=0;login && !closing && navigation==id && i<600;i++){
-            string result=await core.ExecuteScriptAsync(focus);
-            if(!login || closing || navigation!=id) return;
-            if(result==json.Serialize(sid)) { NavigateTarget(); return; }
-            if(result=="\"qr\"") view.BringToFront();
-            else if(Regex.IsMatch(result,"[0-9]{17}")){
-                caption.Text="Wrong Steam account. Clear Login to switch.";
-                Controls["cover"].Text="Use Steam ID "+sid;
-                Send(new {type="login",wrong=true});
+    // Read only the viewer's public account identifier. Steam renders and
+    // refreshes its own QR, verification challenges and recovery controls.
+    async Task<string> Viewer(ulong id) {
+        string raw=await core.ExecuteScriptAsync(
+            "location.origin==='https://steamcommunity.com' ? String(window.g_steamID || (window.g_AccountID ? 'a'+window.g_AccountID : '')) : ''");
+        if(closing || navigation!=id) return "";
+        string account=json.Deserialize<string>(raw) ?? "";
+        uint local;
+        if(account.StartsWith("a") && uint.TryParse(account.Substring(1),out local) && local!=0)
+            account=(76561197960265728UL+local).ToString();
+        return Regex.IsMatch(account,@"^[0-9]{17}$")?account:"";
+    }
+    async Task CheckViewer(ulong id) {
+        bool interactive=login;
+        for(int i=0;i<(interactive?600:6);i++){
+            if(closing || !busy || navigation!=id || login!=interactive) return;
+            string account=await Viewer(id);
+            if(closing || !busy || navigation!=id || login!=interactive) return;
+            if(account!=""){
+                if(account!=sid){ ShowLogin(true); return; }
+                watchdog.Stop();
+                if(parts[0]!="auth"){ NavigateTarget(); return; }
+                busy=false;
+                login=false;
+                Hide();
+                Send(new {type="authenticated"});
                 return;
             }
-            else if(i==15) Controls["cover"].Text="QR unavailable. Retry or use Clear Login.";
-            await Task.Delay(900);
+            await Task.Delay(interactive?900:350);
         }
+        if(!interactive && !closing && navigation==id && !login) ShowLogin(false);
     }
     async void Loaded(object sender,CoreWebView2NavigationCompletedEventArgs e) {
         if(closing || !busy || navigation!=e.NavigationId) return;
         try {
-            if(!e.IsSuccess) { Fail("Steam Community did not load. Check your connection and retry."); return; }
-            if(login) { await FocusLogin(e.NavigationId); return; }
+            if(!e.IsSuccess) {
+                if(e.WebErrorStatus==CoreWebView2WebErrorStatus.OperationCanceled) return;
+                if(login){
+                    watchdog.Stop();
+                    cover.Visible=true;
+                    cover.Text="Steam could not load. Check your connection and choose Retry.";
+                    return;
+                }
+                if(!statusOnly && parts[0]=="auth"){ ShowLogin(false); return; }
+                Fail("Steam Community did not load. Check your connection and retry."); return;
+            }
+            watchdog.Stop();
             var uri=new Uri(core.Source);
+            if(login) {
+                RevealLogin();
+                if(watching!=e.NavigationId && uri.GetLeftPart(UriPartial.Authority)==Community) await CheckViewer(e.NavigationId);
+                return;
+            }
             if(uri.GetLeftPart(UriPartial.Authority)!=Community || uri.AbsolutePath.StartsWith("/login")) {
                 ShowLogin(false); return;
             }
-            if(parts[0]=="auth"){
-                // Only trust the signed-in viewer, never the displayed profile.
-                // Steam can redirect /my/ to either a vanity or numeric URL.
-                for(int attempt=0;attempt<6;attempt++){
-                    string resultId=await core.ExecuteScriptAsync(
-                        "String(window.g_steamID || (window.g_AccountID ? 'a'+window.g_AccountID : ''))");
-                    if(closing || navigation!=e.NavigationId) return;
-                    string account=json.Deserialize<string>(resultId) ?? "";
-                    uint local;
-                    if(account.StartsWith("a") && uint.TryParse(account.Substring(1),out local) && local!=0)
-                        account=(76561197960265728UL+local).ToString();
-                    if(Regex.IsMatch(account,@"^[0-9]{17}$")){
-                        if(account!=sid){ ShowLogin(true); return; }
-                        busy=false;
-                        Hide();
-                        Send(new {type="authenticated"});
-                        return;
-                    }
-                    await Task.Delay(350);
-                    if(closing || navigation!=e.NavigationId) return;
-                }
-                ShowLogin(false);
-                return;
-            }
+            if(parts[0]=="auth"){ await CheckViewer(e.NavigationId); return; }
             if(!Regex.IsMatch(uri.AbsolutePath.TrimEnd('/'),@"^/(profiles/"+sid+@"|id/[^/]+)"+suffix+"$")) {
                 Fail("Unexpected Steam page. Retry the scan."); return;
             }

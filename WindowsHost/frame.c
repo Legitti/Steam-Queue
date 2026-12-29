@@ -47,9 +47,16 @@ static LRESULT CALLBACK frame_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
             if (frame->radius) SetWindowRgn(w,NULL,FALSE);
         }
         break;
-    case WM_SIZE:
-        if (!frame->sizing && wp!=SIZE_MINIMIZED) corners(w,frame->radius);
-        break;
+    case WM_WINDOWPOSCHANGED: {
+        // Tk may consume WM_WINDOWPOSCHANGED without generating WM_SIZE.
+        // Match the installed region to the final native bounds after layout.
+        BOOL resized=!(((WINDOWPOS *)lp)->flags & SWP_NOSIZE);
+        int radius=frame->radius;
+        BOOL refresh=resized && radius && !frame->sizing;
+        LRESULT result=CallWindowProcW(previous,w,msg,wp,lp);
+        if (refresh && IsWindow(w)) corners(w,radius);
+        return result;
+    }
     case WM_EXITSIZEMOVE:
         if (frame->sizing) {
             frame->sizing=FALSE;

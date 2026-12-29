@@ -35,8 +35,11 @@ function readSteam(sid, page, id, seq) {
   const pattern=id ? "/gamecards/"+id : "/badges";
   if(location.origin!=="https://steamcommunity.com" ||
      !location.pathname.replace(/\/$/,"").endsWith(pattern)) return {type:"unexpected"};
-  if(!window.g_steamID) return {type:"login"};
-  if(String(window.g_steamID)!==sid) return {type:"wrong"};
+  let viewer=String(window.g_steamID||"");
+  if(!viewer && /^[1-9]\d{0,9}$/.test(String(window.g_AccountID)))
+    viewer=String(76561197960265728n+BigInt(window.g_AccountID));
+  if(!viewer) return {type:"login"};
+  if(viewer!==sid) return {type:"wrong"};
   try {
     if(id) return {type:"count",id,seq,count:countDrops(document.querySelector(".progress_info_bold"))};
     const result=parseBadges(document,page);
