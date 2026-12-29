@@ -2,23 +2,22 @@
 
 A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam game queue and running timed sessions or tracking Steam Trading Card drops.
 
-**Latest stable release · [v1.4.0 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.4.0)**
+**Latest stable release · [v1.4.2 release notes](https://github.com/Legitti/Steam-Queue/releases/tag/v1.4.2)**
 
-[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.0/downloads/SteamQueue-1.4.0.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.0/downloads/SteamQueue-1.4.0-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.0/downloads/SteamQueue-1.4.0-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.4.0/downloads/SHA256SUMS.txt)
+[**Download for Windows x64**](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.2/downloads/SteamQueue-1.4.2.exe) · [Windows ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.2/downloads/SteamQueue-1.4.2-Windows.zip) · [Source ZIP](https://github.com/Legitti/Steam-Queue/raw/refs/tags/v1.4.2/downloads/SteamQueue-1.4.2-source.zip) · [SHA-256 checksums](https://github.com/Legitti/Steam-Queue/blob/v1.4.2/downloads/SHA256SUMS.txt)
 
-![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.4.0)
+![Steam Queue with a sample library and eleven queued games](SteamQueue-preview.png?v=1.4.2)
 
-## New in v1.4.0
+## New in v1.4.2
 
-### Steam profile
-- Steam Login now lives in the main window. The account button shows your display name and a green check when Steam verifies your session.
-- Your avatar appears beside your Steam ID and on the account button. Switching accounts clears the previous profile.
-- Card scans reuse your sign-in. Checking your account keeps the current tab and search in place.
-
-### Interface
-- The top stats bar has a black border around its straight edges and rounded corners.
-- Scan Games now refreshes your library and playtime. On the Cards tab, the same button becomes Rescan.
-- Patch notes use grouped bullet lists, with the version and update status on one line.
+### Library and queue
+- Refresh Games updates playtime and keeps saved minutes if Steam omits a value.
+- Right-click games for queue actions, Steam Store and Library links, details or App IDs.
+- The queue tabs are centered above Search. The countdown now lives in the progress area.
+### Controls and privacy
+- Button animations reuse artwork and game lists highlight one row at a time. Column headers and stats share a continuous bar with rounded ends.
+- Use Settings → Privacy to request Invisible mode and pause before a run. Verify your status in Steam Friends & Chat.
+- The update icon sits beside the version. The power button exits Steam Queue.
 
 ![Steam Queue update window](SteamQueue-updates.png)
 
@@ -26,7 +25,7 @@ A Windows desktop app by [Legitti](https://legitti.com/) for managing a Steam ga
 
 1. Save the unsigned EXE in a permanent folder. It includes Python and unpacks a temporary runtime when launched. For avatar support when running from source, install `python -m pip install -r requirements.txt`. Run `python SteamQueue.py` with 64-bit Python 3.9 or later and Tkinter.
 2. Open Steam and sign in. In **Settings**, review the detected Steamworks DLL or select one from a trusted local installation. The app loads native code from this file.
-3. **Import Queue** beside **Export Queue** accepts one AppID per line, optionally followed by `# Game name`. To scan your Steam library, choose **Scan Games**. Enter your 17-digit Steam ID and [Steam Web API key](https://steamcommunity.com/dev/apikey) in **Settings → Steam Library**, then choose **Scan Library**. Windows saves the key using DPAPI by default. Uncheck **Remember key** for session-only use. Choose **Forget Key**, then **Save Settings** to delete it.
+3. **Import Queue** beside **Export Queue** accepts one AppID per line, optionally followed by `# Game name`. To refresh your Steam library, choose **Refresh Games**. Enter your 17-digit Steam ID and [Steam Web API key](https://steamcommunity.com/dev/apikey) in **Settings → Steam Library**, then choose **Refresh Games**. Windows saves the key using DPAPI by default. Uncheck **Remember key** for session-only use. Choose **Forget Key**, then **Save Settings** to delete it.
 4. Choose **Unplayed** and **Queue visible**, then press **Start** to run the queue with your configured concurrency. To run just the highlighted games, select rows with Ctrl or Shift, check **Selected only (32 max)**, and press **Start**. Both modes respect the run limit and optional shuffle.
 5. The same button switches to **Stop** while running. Stopping leaves interrupted games in the queue.
 
@@ -36,7 +35,7 @@ Steam Queue attempts to report games as running without launching the games them
 
 ## Library and queue
 
-- **Scan Games** updates the library and playtime using your saved Web API key. If needed, enter the key and choose **Scan Library**. Card scanning is separate.
+- **Refresh Games** updates the library and playtime using your saved Web API key. If needed, enter the key and choose **Refresh Games**. Card scanning is separate.
 - Click a column heading to sort, then click again to reverse. Sorting affects the view. **Queue Visible** adds new games in the displayed order.
 - Search for a name, AppID, or playtime. Try `0m`, `<30m`, `>=2h`, or `minutes=90`. In Cards, time searches use library playtime when available.
 - **Exclude Betas** hides titles containing Beta, Playtest, or Public Test Server and skips them in timed and card runs. The filter uses the title and can miss unmarked test builds or match unrelated names. Excluded games stay saved.

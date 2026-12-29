@@ -1,4 +1,4 @@
-Steam Queue v1.4.0 • In-app Steam sign-in
+Steam Queue v1.4.2 • In-app Steam sign-in
 
 Requirements
 Windows 10 or 11 x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime.
@@ -7,8 +7,8 @@ If necessary, get the Evergreen Runtime from Microsoft at
 https://developer.microsoft.com/microsoft-edge/webview2/
 The old Card Helper extension is no longer used and can be removed.
 
-1. Quit the old Steam Queue from its tray menu. Check for the v1.4.0 badge.
-2. Open the new EXE. Save your 17-digit Steam ID in Settings and review your Steamworks DLL.
+1. Quit the old Steam Queue from its tray menu. Open the new EXE and click the arrow beside Steam Queue to verify v1.4.2.
+2. Save your 17-digit Steam ID in Settings and review your Steamworks DLL.
    Use the same account in the Steam desktop client and Steam Queue.
    On startup, Steam Queue checks the saved Steam Community session in the background.
    If you see Sign In Needed or Wrong Account, choose Steam Login. Check Failed or Timed Out means
@@ -24,7 +24,7 @@ The old Card Helper extension is no longer used and can be removed.
 5. The Steam view hides once the scan succeeds. Review Cards and press Start.
    Scan cards uses the existing in-app session and prompts for sign-in if needed.
    No Web API key is required for cards. For games and playtime, open Settings > Steam Library
-   and enter your Steam Web API key. Scan Games reuses the saved key to refresh your library.
+   and enter your Steam Web API key. Refresh Games reuses the saved key to refresh your library.
    Change Key or Forget Key lets you manage it without displaying the saved value.
 6. After restarting, select Cards and click Rescan. This checks the saved Steam
    sign-in first and repeats the last successful scan's page selection. To change
